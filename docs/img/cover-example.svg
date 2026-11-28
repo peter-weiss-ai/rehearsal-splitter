@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Rehearsal - The Demo Band - Synthetic demo, seed 7</title>
+<desc id="cover-desc">Cover in the waveform style, seed 7, palette rose. Bars show the loudness of rehearsal.wav, 90 slices.</desc>
+<defs><linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="930" y2="0"><stop offset="0" stop-color="#3b6e6a"/><stop offset="1" stop-color="#7a2e35"/></linearGradient></defs>
+<rect width="1000" height="1000" fill="#fbf1ee"/>
+<rect x="70" y="361.2" width="860" height="2" fill="#3b6e6a" fill-opacity="0.5"/>
+<rect class="bar" x="72.4" y="237.2" width="4.8" height="250.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="81.9" y="180.3" width="4.8" height="363.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="91.5" y="177.9" width="4.8" height="368.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="101.1" y="180.8" width="4.8" height="362.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="110.6" y="188.8" width="4.8" height="346.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="120.2" y="181.1" width="4.8" height="362.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="129.7" y="181.7" width="4.8" height="361.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="139.3" y="183.2" width="4.8" height="358" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="148.8" y="186.4" width="4.8" height="351.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="158.4" y="196.7" width="4.8" height="331.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="167.9" y="178.8" width="4.8" height="366.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="177.5" y="182.5" width="4.8" height="359.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="187.1" y="179.6" width="4.8" height="365.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="196.6" y="180.8" width="4.8" height="362.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="206.2" y="177.9" width="4.8" height="368.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="215.7" y="186.8" width="4.8" height="350.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="225.3" y="185.9" width="4.8" height="352.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="234.8" y="185.7" width="4.8" height="352.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="244.4" y="266.5" width="4.8" height="191.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="253.9" y="359.8" width="4.8" height="4.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="263.5" y="178.4" width="4.8" height="367.5" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="273.1" y="188.6" width="4.8" height="347.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="282.6" y="178.2" width="4.8" height="368" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="292.2" y="176.8" width="4.8" height="370.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="301.7" y="184.5" width="4.8" height="355.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="311.3" y="178.3" width="4.8" height="367.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="320.8" y="80.3" width="4.8" height="563.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="330.4" y="70" width="4.8" height="584.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="339.9" y="89.4" width="4.8" height="545.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="349.5" y="182.6" width="4.8" height="359.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="359.1" y="179.5" width="4.8" height="365.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="368.6" y="179.1" width="4.8" height="366.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="378.2" y="175.9" width="4.8" height="372.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="387.7" y="183.1" width="4.8" height="358.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="397.3" y="178.5" width="4.8" height="367.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="406.8" y="175" width="4.8" height="374.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="416.4" y="184" width="4.8" height="356.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="425.9" y="175.4" width="4.8" height="373.5" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="435.5" y="178.7" width="4.8" height="366.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="445.1" y="171.2" width="4.8" height="382.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="454.6" y="178.5" width="4.8" height="367.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="464.2" y="359.8" width="4.8" height="4.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="473.7" y="203.4" width="4.8" height="317.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="483.3" y="193.4" width="4.8" height="337.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="492.8" y="183.8" width="4.8" height="356.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="502.4" y="194.6" width="4.8" height="335.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="511.9" y="197.4" width="4.8" height="329.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="521.5" y="190.9" width="4.8" height="342.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="531.1" y="189.1" width="4.8" height="346.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="540.6" y="187.4" width="4.8" height="349.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="550.2" y="195.6" width="4.8" height="333.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="559.7" y="189.2" width="4.8" height="346" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="569.3" y="189.2" width="4.8" height="346" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="578.8" y="194.7" width="4.8" height="334.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="588.4" y="184.8" width="4.8" height="354.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="597.9" y="192.3" width="4.8" height="339.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="607.5" y="188" width="4.8" height="348.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="617.1" y="185.8" width="4.8" height="352.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="626.6" y="256.8" width="4.8" height="210.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="636.2" y="359.8" width="4.8" height="4.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="645.7" y="215.1" width="4.8" height="294.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="655.3" y="169.3" width="4.8" height="385.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="664.8" y="170.9" width="4.8" height="382.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="674.4" y="177" width="4.8" height="370.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="683.9" y="173.2" width="4.8" height="377.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="693.5" y="172.5" width="4.8" height="379.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="703.1" y="172.9" width="4.8" height="378.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="712.6" y="170.1" width="4.8" height="384.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="722.2" y="178.8" width="4.8" height="366.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="731.7" y="301.9" width="4.8" height="120.5" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="741.3" y="216.5" width="4.8" height="291.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="750.8" y="176.9" width="4.8" height="370.5" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="760.4" y="182.1" width="4.8" height="360.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="769.9" y="178.4" width="4.8" height="367.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="779.5" y="178" width="4.8" height="368.3" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="789.1" y="184.3" width="4.8" height="355.8" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="798.6" y="176.1" width="4.8" height="372.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="808.2" y="179" width="4.8" height="366.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="817.7" y="176" width="4.8" height="372.5" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="827.3" y="178.2" width="4.8" height="367.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="836.8" y="178.9" width="4.8" height="366.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="846.4" y="174.8" width="4.8" height="374.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="855.9" y="177" width="4.8" height="370.4" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="865.5" y="181.1" width="4.8" height="362.1" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="875.1" y="185.1" width="4.8" height="354.2" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="884.6" y="175.7" width="4.8" height="372.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="894.2" y="179.3" width="4.8" height="365.9" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="903.7" y="172.9" width="4.8" height="378.6" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="913.3" y="180.4" width="4.8" height="363.7" rx="2.4" fill="url(#wave)"/>
+<rect class="bar" x="922.8" y="359.8" width="4.8" height="4.8" rx="2.4" fill="url(#wave)"/>
+<rect x="0" y="704.4" width="1000" height="295.6" fill="#fbf1ee"/>
+<rect x="0" y="704.4" width="1000" height="8" fill="#d0605a"/>
+<text x="70" y="844" font-family="sans-serif" font-size="84" font-weight="bold" fill="#2a1416" text-anchor="start">Rehearsal</text>
+<text x="70" y="902" font-family="sans-serif" font-size="40" font-weight="normal" fill="#2a1416" text-anchor="start">The Demo Band</text>
+<text x="70" y="944" font-family="monospace" font-size="30" font-weight="normal" fill="#2a1416" text-anchor="start">Synthetic demo, seed 7</text>
+</svg>

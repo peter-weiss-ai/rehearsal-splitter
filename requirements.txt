@@ -1,0 +1,5 @@
+numpy>=2.0,<3
+scipy>=1.13,<2
+librosa>=0.11,<0.12
+soundfile>=0.13,<0.14
+soxr>=0.3.2,<2

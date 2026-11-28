@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Demo output and any recordings: audio stays out of the repository
+demo-output/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aif
+*.aiff
+*.npz
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

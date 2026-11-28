@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Set three - The Demo Band - September 2030</title>
+<desc id="cover-desc">Cover in the bands style, seed 674606, palette slate.</desc>
+<defs><linearGradient id="band0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#434a55"/><stop offset="1" stop-color="#77808c"/></linearGradient><linearGradient id="band1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#434a55"/><stop offset="1" stop-color="#e2c044"/></linearGradient><linearGradient id="band2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#24272d"/><stop offset="1" stop-color="#77808c"/></linearGradient><linearGradient id="band3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2c044"/><stop offset="1" stop-color="#77808c"/></linearGradient><linearGradient id="band4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2c044"/><stop offset="1" stop-color="#434a55"/></linearGradient><linearGradient id="band5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2c044"/><stop offset="1" stop-color="#d9d4c7"/></linearGradient><linearGradient id="band6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77808c"/><stop offset="1" stop-color="#24272d"/></linearGradient><linearGradient id="band7" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77808c"/><stop offset="1" stop-color="#e2c044"/></linearGradient><linearGradient id="band8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77808c"/><stop offset="1" stop-color="#434a55"/></linearGradient></defs>
+<rect width="1000" height="1000" fill="#24272d"/>
+<g transform="rotate(-18 500 352.2)">
+<rect x="-400" y="-280" width="1800" height="121.7" fill="url(#band0)"/>
+<rect x="-400" y="-159.3" width="1800" height="144.5" fill="url(#band1)"/>
+<rect x="-400" y="-15.8" width="1800" height="162.6" fill="url(#band2)"/>
+<rect x="-400" y="145.8" width="1800" height="102.6" fill="url(#band3)"/>
+<rect x="-400" y="247.5" width="1800" height="200.1" fill="url(#band4)"/>
+<rect x="-400" y="446.6" width="1800" height="136.4" fill="url(#band5)"/>
+<rect x="-400" y="582" width="1800" height="128.7" fill="url(#band6)"/>
+<rect x="-400" y="709.7" width="1800" height="193.8" fill="url(#band7)"/>
+<rect x="-400" y="902.5" width="1800" height="82.9" fill="url(#band8)"/>
+</g>
+<circle cx="661.7" cy="248.4" r="158.2" fill="#e2c044" fill-opacity="0.92"/>
+<rect x="0" y="704.4" width="1000" height="295.6" fill="#24272d"/>
+<rect x="0" y="704.4" width="1000" height="8" fill="#434a55"/>
+<text x="70" y="844" font-family="sans-serif" font-size="84" font-weight="bold" fill="#f0eee8" text-anchor="start">Set three</text>
+<text x="70" y="902" font-family="sans-serif" font-size="40" font-weight="normal" fill="#f0eee8" text-anchor="start">The Demo Band</text>
+<text x="70" y="944" font-family="monospace" font-size="30" font-weight="normal" fill="#f0eee8" text-anchor="start">September 2030</text>
+</svg>

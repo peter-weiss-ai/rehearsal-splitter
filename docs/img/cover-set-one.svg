@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Set one - The Demo Band - March 2030</title>
+<desc id="cover-desc">Cover in the tiles style, seed 117216, palette harbor.</desc>
+<rect width="1000" height="1000" fill="#0f2a3d"/>
+<rect x="0" y="0" width="250" height="250" fill="#9fd3c7"/>
+<circle cx="125" cy="125" r="87.5" fill="#1f5f7a"/>
+<rect x="250" y="0" width="250" height="250" fill="#3e9fb0"/>
+<path d="M500 0L500 250A250 250 0 0 1 250 0Z" fill="#0f2a3d"/>
+<rect x="500" y="0" width="250" height="250" fill="#3e9fb0"/>
+<polygon points="500,250 500,0 750,0" fill="#1f5f7a"/>
+<rect x="750" y="0" width="250" height="250" fill="#0f2a3d"/>
+<polygon points="1000,0 1000,250 750,250" fill="#e9c46a"/>
+<rect x="0" y="250" width="250" height="250" fill="#0f2a3d"/>
+<polygon points="250,500 0,500 0,250" fill="#1f5f7a"/>
+<rect x="250" y="250" width="250" height="250" fill="#e9c46a"/>
+<path d="M500 500A125 125 0 0 0 250 500Z" fill="#9fd3c7"/>
+<rect x="500" y="250" width="250" height="250" fill="#3e9fb0"/>
+<polygon points="500,250 750,250 750,500" fill="#1f5f7a"/>
+<rect x="750" y="250" width="250" height="250" fill="#0f2a3d"/>
+<path d="M750 250A125 125 0 0 0 1000 250Z" fill="#3e9fb0"/>
+<rect x="0" y="500" width="250" height="250" fill="#3e9fb0"/>
+<path d="M0 500L250 500A250 250 0 0 1 0 750Z" fill="#9fd3c7"/>
+<rect x="250" y="500" width="250" height="250" fill="#9fd3c7"/>
+<path d="M250 750L250 500A250 250 0 0 1 500 750Z" fill="#3e9fb0"/>
+<rect x="500" y="500" width="250" height="250" fill="#e9c46a"/>
+<path d="M750 500L750 750A250 250 0 0 1 500 500Z" fill="#9fd3c7"/>
+<rect x="750" y="500" width="250" height="250" fill="#1f5f7a"/>
+<path d="M1000 750L750 750A250 250 0 0 1 1000 500Z" fill="#0f2a3d"/>
+<rect x="0" y="704.4" width="1000" height="295.6" fill="#0f2a3d"/>
+<rect x="0" y="704.4" width="1000" height="8" fill="#e9c46a"/>
+<text x="70" y="844" font-family="sans-serif" font-size="84" font-weight="bold" fill="#f4efe6" text-anchor="start">Set one</text>
+<text x="70" y="902" font-family="sans-serif" font-size="40" font-weight="normal" fill="#f4efe6" text-anchor="start">The Demo Band</text>
+<text x="70" y="944" font-family="monospace" font-size="30" font-weight="normal" fill="#f4efe6" text-anchor="start">March 2030</text>
+</svg>

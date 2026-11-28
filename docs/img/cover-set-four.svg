@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="cover-title cover-desc">
+<title id="cover-title">Set four - The Demo Band - December 2030</title>
+<desc id="cover-desc">Cover in the rings style, seed 499476, palette slate.</desc>
+<rect width="1000" height="1000" fill="#24272d"/>
+<circle cx="630.7" cy="172" r="39.2" fill="none" stroke="#434a55" stroke-width="19.5" stroke-dasharray="31.8 54.4" transform="rotate(65.9 630.7 172)"/>
+<circle cx="630.7" cy="172" r="82.7" fill="none" stroke="#77808c" stroke-width="28.9" transform="rotate(64.2 630.7 172)"/>
+<circle cx="630.7" cy="172" r="122.6" fill="none" stroke="#434a55" stroke-width="22.8" stroke-dasharray="186.3 83.5" transform="rotate(13.4 630.7 172)"/>
+<circle cx="630.7" cy="172" r="169.5" fill="none" stroke="#77808c" stroke-width="24.9" stroke-dasharray="123.2 69" transform="rotate(14.4 630.7 172)"/>
+<circle cx="630.7" cy="172" r="214.8" fill="none" stroke="#77808c" stroke-width="14.9" transform="rotate(85 630.7 172)"/>
+<circle cx="630.7" cy="172" r="256.2" fill="none" stroke="#434a55" stroke-width="21.2" transform="rotate(36.9 630.7 172)"/>
+<circle cx="630.7" cy="172" r="285.3" fill="none" stroke="#77808c" stroke-width="22.8" transform="rotate(79.6 630.7 172)"/>
+<circle cx="630.7" cy="172" r="322.7" fill="none" stroke="#77808c" stroke-width="32.8" stroke-dasharray="304.5 19.6" transform="rotate(44.3 630.7 172)"/>
+<circle cx="630.7" cy="172" r="379.3" fill="none" stroke="#434a55" stroke-width="22.2" transform="rotate(36 630.7 172)"/>
+<circle cx="630.7" cy="172" r="420.4" fill="none" stroke="#77808c" stroke-width="19.2" stroke-dasharray="291.3 65" transform="rotate(34.9 630.7 172)"/>
+<circle cx="630.7" cy="172" r="444.3" fill="none" stroke="#d9d4c7" stroke-width="14.6" stroke-dasharray="280.7 66.6" transform="rotate(310.5 630.7 172)"/>
+<circle cx="630.7" cy="172" r="485.7" fill="none" stroke="#434a55" stroke-width="10.1" transform="rotate(157.2 630.7 172)"/>
+<circle cx="630.7" cy="172" r="500.9" fill="none" stroke="#77808c" stroke-width="31.3" transform="rotate(233 630.7 172)"/>
+<circle cx="630.7" cy="172" r="541.5" fill="none" stroke="#434a55" stroke-width="16.5" stroke-dasharray="113.8 76.2" transform="rotate(51.1 630.7 172)"/>
+<circle cx="630.7" cy="172" r="562" fill="none" stroke="#77808c" stroke-width="22.3" stroke-dasharray="246.5 79.9" transform="rotate(184.3 630.7 172)"/>
+<circle cx="630.7" cy="172" r="612.1" fill="none" stroke="#e2c044" stroke-width="22.1" stroke-dasharray="199 68.4" transform="rotate(320.7 630.7 172)"/>
+<circle cx="630.7" cy="172" r="643.3" fill="none" stroke="#77808c" stroke-width="12.9" stroke-dasharray="28.2 85.7" transform="rotate(349.9 630.7 172)"/>
+<circle cx="630.7" cy="172" r="668.5" fill="none" stroke="#434a55" stroke-width="27.8" stroke-dasharray="125.6 29.7" transform="rotate(146.4 630.7 172)"/>
+<circle cx="630.7" cy="172" r="712.4" fill="none" stroke="#d9d4c7" stroke-width="17.8" stroke-dasharray="137.8 75.5" transform="rotate(227.2 630.7 172)"/>
+<circle cx="630.7" cy="172" r="736.5" fill="none" stroke="#77808c" stroke-width="15.3" stroke-dasharray="137.3 89.4" transform="rotate(325.2 630.7 172)"/>
+<circle cx="630.7" cy="172" r="776.2" fill="none" stroke="#77808c" stroke-width="25.9" stroke-dasharray="245.4 37.6" transform="rotate(290.4 630.7 172)"/>
+<circle cx="630.7" cy="172" r="811.9" fill="none" stroke="#e2c044" stroke-width="10.6" transform="rotate(95 630.7 172)"/>
+<circle cx="630.7" cy="172" r="841.8" fill="none" stroke="#77808c" stroke-width="30.5" transform="rotate(10.7 630.7 172)"/>
+<circle cx="630.7" cy="172" r="886" fill="none" stroke="#d9d4c7" stroke-width="19.7" stroke-dasharray="295.2 16.4" transform="rotate(171.5 630.7 172)"/>
+<circle cx="630.7" cy="172" r="919.1" fill="none" stroke="#e2c044" stroke-width="30.2" stroke-dasharray="140.8 42.6" transform="rotate(355.9 630.7 172)"/>
+<circle cx="630.7" cy="172" r="976.3" fill="none" stroke="#d9d4c7" stroke-width="27.5" stroke-dasharray="308 77.2" transform="rotate(355.2 630.7 172)"/>
+<circle cx="630.7" cy="172" r="1013.6" fill="none" stroke="#434a55" stroke-width="31.2" transform="rotate(136.7 630.7 172)"/>
+<rect x="0" y="704.4" width="1000" height="295.6" fill="#24272d"/>
+<rect x="0" y="704.4" width="1000" height="8" fill="#434a55"/>
+<text x="70" y="844" font-family="sans-serif" font-size="84" font-weight="bold" fill="#f0eee8" text-anchor="start">Set four</text>
+<text x="70" y="902" font-family="sans-serif" font-size="40" font-weight="normal" fill="#f0eee8" text-anchor="start">The Demo Band</text>
+<text x="70" y="944" font-family="monospace" font-size="30" font-weight="normal" fill="#f0eee8" text-anchor="start">December 2030</text>
+</svg>

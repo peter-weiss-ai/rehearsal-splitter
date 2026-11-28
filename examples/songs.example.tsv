@@ -1,0 +1,5 @@
+# song	tempo	key	chords (one per bar; | separates verse and chorus)
+Song A	96	G	G Em C D | C G D G
+Song B	120	Dm	Dm Bb F C | Gm Dm A7 Dm
+Song C	84	A	A F#m D E | D A E7 A
+Song D	132	Em	Em C G D | Am Em D Em

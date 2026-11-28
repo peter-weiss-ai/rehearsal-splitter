@@ -1,0 +1,14 @@
+{
+  "source": "rehearsal.wav",
+  "note": "The demo's proposed cuts after a person checked them: 'Unknown 1' renamed to Jam, the room noise before the first song marked skip. To use it, run the demo with --out demo-output and copy the file to demo-output.",
+  "fade_in": 0.3,
+  "fade_out": 1.5,
+  "cuts": [
+    {"title": "Room noise before the first song", "start": 0.0, "end": 2.47, "skip": true, "note": "nothing to keep"},
+    {"title": "Song A", "start": 2.47, "end": 61.87},
+    {"title": "Song B", "start": 66.19, "end": 138.03, "note": "recorder overloaded from 1:26 to 1:34; repaired on export"},
+    {"title": "Song C", "start": 140.86, "end": 195.06},
+    {"title": "Jam", "start": 201.42, "end": 231.28, "note": "no reference recording; named by ear"},
+    {"title": "Song D", "start": 234.67, "end": null}
+  ]
+}

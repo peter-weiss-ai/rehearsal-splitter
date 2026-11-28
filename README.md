@@ -21,11 +21,12 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 
 ## My part
 
-Claude Code wrote most of the code under my direction and review. My part:
+I owned this project end to end: the spec, the design calls and the review. Claude Code wrote most of the code under my direction.
 
-- **Unknown beats a guess.** I reviewed each proposed split and corrected the names. Some takes had been given a wrong name just because the other songs were ruled out, so I set the rule that a stretch not clearly matched stays Unknown.
-- **Caught: a choppy export.** I noticed an exported track sounded choppy. The source recording had overloaded, so I had declipping and declicking made a default step of every export.
-- **Two recordings, one result.** I asked for the better audio from one device to go onto the video from another, which is why the tool estimates the offset and clock drift between them.
+- **Set the naming rule.** Reviewing proposed splits, I caught takes named wrong by elimination (because the other songs were ruled out), and set the rule that a stretch not clearly matched stays Unknown and repeated songs are numbered as takes.
+- **Designed the review step:** the tool proposes a cuts file, and a person confirms the cuts and names before export.
+- **Caught a choppy export,** traced to an overloaded source recording, and made declipping and declicking a default step of every export.
+- **Specified syncing two recordings:** the better audio from one device onto the video from another, which is why the tool estimates the offset and clock drift between them.
 
 The repository contains only synthetic example data.
 

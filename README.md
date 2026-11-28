@@ -6,7 +6,7 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)
 
-**Why it matters:** splitting a long recording into songs by hand means scrubbing through an hour of audio, and naming takes automatically invites confident mistakes. This proposes the cuts and the names, says "Unknown" rather than guess, and exports nothing until a person confirms.
+**Why it matters:** splitting a long recording into songs by hand means scrubbing through an hour of audio, and naming takes automatically invites confident mistakes. This proposes the cuts and the names and says "Unknown" rather than guess.
 
 **Measured:** on a synthetic recording with known answers, it finds 5 of 5 songs, with every boundary within 0.43 s.
 
@@ -23,9 +23,8 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 
 Claude Code wrote most of the code under my direction and review. My part:
 
-- **Unknown beats a guess.** Reviewing a proposed split, I found takes that had been named by elimination, because the other songs were ruled out, and named wrong. I set the rule that a stretch not clearly matched stays Unknown.
-- **Caught: a choppy export.** The source recording had overloaded, so I had declipping and declicking made a default step of every export.
-- **A person confirms.** The tool writes a cuts file for a person to check and edit; nothing is exported until then.
+- **Unknown beats a guess.** I reviewed each proposed split and corrected the names. Some takes had been given a wrong name just because the other songs were ruled out, so I set the rule that a stretch not clearly matched stays Unknown.
+- **Caught: a choppy export.** I noticed an exported track sounded choppy. The source recording had overloaded, so I had declipping and declicking made a default step of every export.
 - **Two recordings, one result.** I asked for the better audio from one device to go onto the video from another, which is why the tool estimates the offset and clock drift between them.
 
 The repository contains only synthetic example data.

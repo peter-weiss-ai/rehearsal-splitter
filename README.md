@@ -19,6 +19,17 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 - Estimates the offset and clock drift between two recordings of the same performance made by different devices, with a report of how many windows agreed.
 - Finishes a set for a music library: tags MP3 files with a small pure-Python ID3v2.3 writer that keeps the fields it is not asked to change and leaves the audio bytes untouched, and draws a square SVG cover in one of five generative styles, one of them a waveform of the recording's own loudness.
 
+## My part
+
+Claude Code wrote most of the code under my direction and review. My part:
+
+- **Unknown beats a guess.** Reviewing a proposed split, I found takes that had been named by elimination, because the other songs were ruled out, and named wrong. I set the rule that a stretch not clearly matched stays Unknown.
+- **Caught: a choppy export.** The source recording had overloaded, so I had declipping and declicking made a default step of every export.
+- **A person confirms.** The tool writes a cuts file for a person to check and edit; nothing is exported until then.
+- **Two recordings, one result.** I asked for the better audio from one device to go onto the video from another, which is why the tool estimates the offset and clock drift between them.
+
+The repository contains only synthetic example data.
+
 ## Quick start
 
 Needs Python 3.9 to 3.13. The analysis uses numpy, scipy, librosa, soundfile and soxr, installed into a virtual environment:
@@ -185,10 +196,6 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 - [splitter/export.py](splitter/export.py): cuts-file validation with precise messages, short-clip fades, levelling and atomic WAV writes.
 - [splitter/demo.py](splitter/demo.py): the synthetic rehearsal with ground truth and the end-to-end run.
 - [tests/test_id3.py](tests/test_id3.py): the ID3 writer checked against an independent reader.
-
-## How this was built
-
-I designed and specified this project and evaluated its results. Claude Code wrote most of the code under my direction and review. The repository contains only synthetic example data.
 
 ## License
 

@@ -1,12 +1,14 @@
-"""End-to-end test: the synthetic demo finds what it planted, and the examples match it."""
+"""End-to-end test: the synthetic demo finds what it planted, the examples match it, and so do the images."""
 import contextlib
 import io
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
-from support import EXAMPLES, MISSING, needs_audio
+from support import EXAMPLES, MISSING, ROOT, needs_audio
 
 if not MISSING:
     from splitter import demo, export
@@ -118,6 +120,18 @@ class DemoTest(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             self.assertEqual(main(commands[5]), 2)
         self.assertIn("--force", err.getvalue())
+
+
+class DemoImagesTest(unittest.TestCase):
+    """docs/images/*.svg are drawn from the demo's numbers in docs/images/demo-numbers.json."""
+
+    def test_images_are_up_to_date(self):
+        script = os.path.join(ROOT, "docs", "make_demo_images.py")
+        done = subprocess.run(
+            [sys.executable, script, "--check"], cwd=ROOT, capture_output=True, text=True, timeout=120
+        )
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("up to date: split.svg, sync.svg", done.stdout)
 
 
 if __name__ == "__main__":

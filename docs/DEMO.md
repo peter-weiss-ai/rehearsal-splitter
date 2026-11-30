@@ -1,6 +1,6 @@
-# A one-minute walkthrough
+# Demo
 
-Everything here comes from the built-in demo: a synthetic five-minute recording with known answers, so no real recordings are involved. [walkthrough.md](walkthrough.md) is the full version, with the complete output of every command.
+How one long recording becomes named tracks: the songs the tool finds, the cuts a person confirms, and a second device's recording lined up with the first. It all comes from the built-in demo, a synthetic five-minute recording with known answers, so no real recordings are involved. [walkthrough.md](walkthrough.md) is the full version, with the complete output of every command.
 
 ## 1. One recording in, named songs out
 

@@ -8,7 +8,7 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 
 ![The demo's five-minute recording as a loudness strip, the songs it found lined up with the true ones, and the five tracks it becomes: Song A, Song B, Song C, Unknown 1 and Song D, each with its length and a generated cover](docs/images/split.svg)
 
-**[A one-minute walkthrough →](docs/DEMO.md)**
+**[See a recording split into songs →](docs/DEMO.md)**
 
 **Why it matters:** splitting a long recording into songs by hand means scrubbing through an hour of audio, and naming takes automatically invites confident mistakes. This proposes the cuts and the names and says "Unknown" rather than guess.
 

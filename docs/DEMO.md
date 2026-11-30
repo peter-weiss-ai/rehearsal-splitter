@@ -28,10 +28,7 @@ A person checks and edits the proposed cuts file, and `export` then cuts exactly
 
 ![Left: the first eight seconds of both recordings, with the same moment marked on each and the measured offset between them. Right: how far the second device's clock falls behind over the recording, the measured line next to the true one](images/sync.svg)
 
-Why line up two recordings: a phone video of a rehearsal usually has poor sound, while a recorder on the same
-performance has good sound, so you want the recorder's audio under the phone's video. Two devices never start
-recording at the same moment, and their clocks run at slightly different speeds. `sync` measures where the second device's recording starts on the first one's clock, and how far its clock falls behind over the recording. Those two numbers are what a video editor or ffmpeg needs to swap in the good audio and keep it in sync to the
-end; `sync` reports them and leaves the audio and video files unchanged.
+Why line up two recordings: a phone video of a rehearsal usually has poor sound, while a recorder on the same performance has good sound, so you want the recorder's audio under the phone's video. Two devices never start recording at the same moment, and their clocks run at slightly different speeds. `sync` measures where the second recording starts on the first one's clock and how far its clock falls behind; a video editor or ffmpeg needs those two numbers to swap in the good audio and keep it in sync to the end. `sync` itself leaves the files unchanged.
 
 ## Run it yourself
 

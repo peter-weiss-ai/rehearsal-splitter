@@ -12,15 +12,15 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 
 **Why it matters:** splitting a long recording into songs by hand means scrubbing through an hour of audio, and naming takes automatically invites confident mistakes. This proposes the cuts and the names and says "Unknown" rather than guess.
 
-**Measured:** on a synthetic recording with known answers, it finds 5 of 5 songs, with every boundary within 0.43 s.
+**Measured:** on a synthetic recording with known answers, it finds 5 of 5 songs, with every start and end within 0.43 s of the true one, names all 4 that have a reference recording, and leaves the fifth, a jam with none, as `Unknown 1`.
 
 ## What it does
 
 - Finds the stretches of music in a recording, and the quiet gaps between them, from loudness alone, and proposes the quietest moment of each gap as a cut point.
 - Proposes a name for each stretch by aligning its chroma (energy in each of the 12 pitch classes over time) with reference recordings of known songs, allowing the tempo to differ by up to a factor of two. A weak or close match is labelled `Unknown 1`, `Unknown 2`, ... instead of being guessed.
-- Cross-checks each name with a key check that needs no reference recording: the section's pitch-class profile is correlated with profiles built from simple chord charts.
+- Cross-checks each name with a key check that needs no reference recording: it correlates how much of each of the 12 pitch classes the section holds with a profile built from each song's simple chord chart.
 - Writes the proposal as a cuts file (JSON) for a person to check and edit. `export` then cuts exactly what the file says: it rebuilds clipped peaks, removes clicks, fades, levels, and writes one 16-bit WAV file per song.
-- Estimates the offset and clock drift between two recordings of the same performance made by different devices, with a report of how many windows agreed.
+- Lines up two recordings of the same performance made by different devices: it estimates the offset (where the second starts on the first one's clock) and the clock drift (how far one device's clock gains on the other's), with a report of how many 30-second windows agreed.
 - Finishes a set for a music library: tags MP3 files with a small pure-Python ID3v2.3 writer that keeps the fields it is not asked to change and leaves the audio bytes untouched, and draws a square SVG cover in one of five generative styles, one of them a waveform of the recording's own loudness.
 
 ## Quick start

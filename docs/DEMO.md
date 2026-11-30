@@ -28,7 +28,7 @@ A person checks and edits the proposed cuts file, and `export` then cuts exactly
 
 ![Left: the first eight seconds of both recordings, with the same moment marked on each and the measured offset between them. Right: how far the second device's clock falls behind over the recording, the measured line next to the true one](images/sync.svg)
 
-`sync` measures where a second device's recording starts on the first one's clock, and how fast that device's clock runs. It reports those two numbers; it does not resample audio or edit video.
+Two devices never start recording at the same moment, and their clocks run at slightly different speeds. `sync` measures where the second device's recording starts on the first one's clock, and how far its clock falls behind over the recording. It reports those two numbers; it does not resample audio or edit video.
 
 ## Run it yourself
 

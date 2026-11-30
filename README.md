@@ -69,7 +69,8 @@ python3 -m splitter export demo-output/cuts.example.json --out demo-output/final
 python3 -m splitter sync demo-output/rehearsal.wav demo-output/second-recording.wav
 ```
 
-`propose` writes a cuts file for a person to check and refuses to overwrite one that exists. [examples/cuts.example.json](examples/cuts.example.json) is the demo's proposal after a person edited it (the jam gets its name, the room noise before the first song is skipped), in the format described in [examples/cuts.schema.md](examples/cuts.schema.md). `export` follows that file exactly, and `sync` estimates the offset and drift between the two devices. `python3 -m splitter COMMAND --help` describes every command.
+`propose` writes a cuts file for a person to check and refuses to overwrite one that exists. [examples/cuts.example.json](examples/cuts.example.json) is the demo's proposal after a person edited it (the jam gets its name, the room noise before the first song is skipped), in the format described in [examples/cuts.schema.md](examples/cuts.schema.md). `export` follows that file exactly, and `sync` estimates the offset and drift between two devices that recorded the same performance, for example a
+phone video with poor sound and a recorder with good sound, so the good audio can be lined up under the video. `python3 -m splitter COMMAND --help` describes every command.
 
 The demo's last step draws a cover from the rehearsal's loudness, one bar for every 3.3 seconds: the five blocks of bars are the five songs, the dots between them are the quiet gaps, and the tallest bars, in the second song, are the overloaded passage.
 

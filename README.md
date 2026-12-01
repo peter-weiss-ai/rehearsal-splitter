@@ -192,7 +192,7 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 
 ## Credits
 
-Designed by me, built with Claude Code. The repository contains only synthetic example data.
+Designed by me, built with Claude Code.
 
 More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
 

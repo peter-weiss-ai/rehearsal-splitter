@@ -109,7 +109,7 @@ Other commands: `gaps`, `match`, `timeline`, `keycheck`, `repair` and `tag`. `py
 
 The demo's last step draws a cover from the rehearsal's loudness, one bar for every 3.3 seconds. The five blocks of bars are the five songs, the dots between them are the quiet gaps, and the tallest bars, in the second song, are the overloaded passage. [img/cover-example.svg](img/cover-example.svg) is that file.
 
-`covers` ([splitter/covers.py](../splitter/covers.py)) draws one for any set from a title, an artist and a date line. Without `--style` it takes the next style in the rotation: never the style of the previous cover in its log, and otherwise the style unused for longest. A set already in the log gets the same cover again. The default log is `~/.local/state/rehearsal-splitter/covers-log.json` (or under `$XDG_STATE_HOME`); `--log` keeps this example inside `demo-output`. The band and the dates are invented:
+`covers` ([splitter/covers.py](../splitter/covers.py)) draws one for any set from a title, an artist and a date line. Without `--style` it takes the next style in the rotation: never the style of the previous cover in its log, and otherwise the style unused for longest. A set already in the log gets the same cover again. The default log is `~/.local/state/rehearsal-splitter/covers-log.json` (or under `$XDG_STATE_HOME`); `--log` keeps this example inside `demo-output`:
 
 ```text
 $ python3 -m splitter covers --title "Set one" --artist "The Demo Band" --date "March 2030" --log demo-output/covers-log.json --out demo-output/covers/set-one.svg

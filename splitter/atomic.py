@@ -1,12 +1,15 @@
 """Atomic file writing: a reader never sees a half-written file.
 
 Data goes to a temporary file in the destination folder, which is renamed
-over the destination only after it was written completely. If anything
-fails, the temporary file is removed and the destination is left as it was.
+over the destination only after it was written completely. If the write
+fails or is interrupted with Ctrl-C, the temporary file is removed and the
+destination is left as it was. A process killed outright (SIGTERM, SIGKILL)
+leaves the destination as it was but can leave a '.tmp-*' file in its folder.
 """
 from __future__ import annotations
 
 import os
+import stat
 import tempfile
 from contextlib import contextmanager
 from typing import IO, Any, Iterator, Optional, Union
@@ -15,13 +18,20 @@ PathLike = Union[str, "os.PathLike[str]"]
 
 
 def _permissions(path: str) -> int:
-    """Mode for the new file: the old file's mode, or the usual default under the umask."""
+    """Mode for the new file: the old file's read, write and execute bits, or the usual default.
+
+    The setuid, setgid and sticky bits are not copied, and a symbolic link
+    (which the rename replaces) gives the default, not its target's mode.
+    """
     try:
-        return os.stat(path).st_mode & 0o7777
+        info = os.lstat(path)
     except OSError:
-        mask = os.umask(0)
-        os.umask(mask)
-        return 0o666 & ~mask
+        info = None
+    if info is not None and stat.S_ISREG(info.st_mode):
+        return info.st_mode & 0o777
+    mask = os.umask(0)
+    os.umask(mask)
+    return 0o666 & ~mask
 
 
 @contextmanager
@@ -29,7 +39,8 @@ def atomic_open(path: PathLike, mode: str = "wb", encoding: Optional[str] = None
     """Open a temporary file for writing that replaces `path` when the block ends.
 
     The folder is created if needed. A file that already exists keeps its
-    permissions; a new one gets the same permissions `open` would give it.
+    read, write and execute permissions; a new one, or one that replaces a
+    symbolic link, gets the same permissions `open` would give it.
 
     Args:
         path: the destination.

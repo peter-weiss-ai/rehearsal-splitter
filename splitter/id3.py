@@ -5,8 +5,8 @@ track number, year, genre and front-cover art. Retagging replaces the tag at
 the start of the file and leaves every byte of audio after it untouched, so
 no re-encoding happens. By default the fields of the old tag (version 2.3 or
 2.4) that are not being changed are read and written again, and any other
-frame that cannot be carried over (comments, lyrics, other pictures) is
-reported by name rather than dropped silently.
+frame that cannot be carried over (comments, lyrics, other pictures), or a
+second tag after the first, is reported by name rather than dropped silently.
 
 Layout written (ID3v2.3, see id3.org):
 
@@ -32,6 +32,9 @@ PathLike = Union[str, "os.PathLike[str]"]
 _HEADER_SIZE = 10
 _MAX_TAG_SIZE = (1 << 28) - 1
 """Largest size a syncsafe 28-bit integer can hold (256 MiB)."""
+
+_MAX_TRACK_DIGITS = 9
+"""Longest track number or total read from an old tag; longer ones are dropped, not parsed."""
 
 _SYNC_SEARCH_BYTES = 64 * 1024
 """Longest run of zero padding allowed between the tag and the first MPEG frame header."""
@@ -238,7 +241,8 @@ class OldTag:
         tags: the fields this module writes, as found in the old tag.
         other_frames: ids of the frames that cannot be carried over, in file
             order, for example ('COMM', 'USLT'); also any frame that is
-            compressed, encrypted or holds a value this module rejects.
+            compressed, encrypted or holds a value this module rejects, and
+            'second ID3 tag' when another tag follows the first.
         complete: False when part of the tag could not be read (an
             unsupported version or a damaged frame); fields after that point
             are not in `tags`.
@@ -358,12 +362,15 @@ def read_tag(data: bytes) -> OldTag:
     if track_text is not None:
         number, _, total = str(track_text).partition("/")
         number, total = number.strip(), total.strip()
-        if number.isdecimal() and int(number) >= 1:
+        if number.isdecimal() and len(number) <= _MAX_TRACK_DIGITS and int(number) >= 1:
             found["track"] = int(number)
-            if total.isdecimal() and int(total) >= int(number):
+            if total.isdecimal() and len(total) <= _MAX_TRACK_DIGITS and int(total) >= int(number):
                 found["track_total"] = int(total)
         else:
             other.append("TRCK")
+    end = _HEADER_SIZE + size + (_HEADER_SIZE if version == 4 and flags & 0x10 else 0)
+    if data[end : end + 3] == b"ID3":
+        other.append("second ID3 tag")  # retagging replaces every leading tag
     return OldTag(Tags(**found), tuple(dict.fromkeys(other)), complete)
 
 

@@ -161,6 +161,14 @@ class ReadOldTagTest(unittest.TestCase):
         old = id3.read_tag(tag)
         self.assertEqual(old.tags, Tags(album="Kept"))
         self.assertEqual(old.other_frames, ("TIT2", "APIC", "TRCK"))
+        # A track number too long to be real is dropped without being parsed.
+        old = id3.read_tag(_tag(3, [_frame("TRCK", b"\x00" + b"7" * 100_000)]))
+        self.assertEqual((old.tags, old.other_frames), (Tags(), ("TRCK",)))
+        old = id3.read_tag(_tag(3, [_frame("TRCK", b"\x00" + b"3/" + b"9" * 100_000)]))
+        self.assertEqual((old.tags, old.other_frames), (Tags(track=3), ()))
+        # A second tag after the first is named, since retagging replaces both.
+        old = id3.read_tag(_tag(3, [_frame("TALB", b"\x00Kept")]) + _tag(3, [_frame("COMM", b"\x00x")]))
+        self.assertEqual((old.tags, old.other_frames), (Tags(album="Kept"), ("second ID3 tag",)))
 
     def test_damaged_or_unsupported_tags(self):
         damaged = _tag(3, [_frame("TALB", b"\x00Kept"), b"TIT2\x00\x00\x10\x00\x00\x00short"])
@@ -202,6 +210,21 @@ class RetagTest(unittest.TestCase):
         self.assertEqual(data[length:], AUDIO + id3v1)
         self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o644)
         self.assertEqual(os.listdir(self.folder.name), ["song.mp3"])  # no temporary files left
+        # Set-user-ID and sticky bits are not copied to the new file.
+        os.chmod(self.path, 0o1755 | 0o4000)
+        id3.retag(self.path, Tags(title="Again"))
+        self.assertEqual(os.stat(self.path).st_mode & 0o7777, 0o755)
+        # A symbolic link is replaced by a file with the default mode, not its target's mode.
+        target = os.path.join(self.folder.name, "target.mp3")
+        os.replace(self.path, target)
+        os.chmod(target, 0o777)
+        os.symlink(target, self.path)
+        id3.retag(self.path, Tags(title="Linked"))
+        mask = os.umask(0)
+        os.umask(mask)
+        self.assertFalse(os.path.islink(self.path))
+        self.assertEqual(os.stat(self.path).st_mode & 0o7777, 0o666 & ~mask)
+        self.assertEqual(os.stat(target).st_mode & 0o7777, 0o777)
 
     def test_fields_not_given_are_kept_from_the_old_tag(self):
         old = Tags(title="Old", artist="Dana Kim", album="Demo", track=3, track_total=12,

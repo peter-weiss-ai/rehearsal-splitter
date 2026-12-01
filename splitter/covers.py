@@ -358,7 +358,9 @@ def fit_lines(
     options: List[Tuple[List[str], float]] = []
     for count in range(1, min(max_lines, len(words)) + 1):
         lines = _balanced(words, count)
-        size = _size(min(float(max_size), width / max(em_width(line) for line in lines)))
+        # A line of only combining marks has no width; it gets the largest size.
+        widest = max(max(em_width(line) for line in lines), 1e-9)
+        size = _size(min(float(max_size), width / widest))
         if size >= _LARGE_ENOUGH * max_size:
             return lines, size
         options.append((lines, size))
@@ -679,7 +681,9 @@ def render(style: str, text: CoverText, seed: int, envelope: Optional[Envelope] 
     label = " - ".join(part for part in (text.title, text.artist, text.date) if part)
     about = f"Cover in the {style} style, seed {seed}, palette {palette.name}."
     if envelope is not None and style in AUDIO_STYLES:
-        about += f" Bars show the loudness of {envelope.source}, {len(heights)} slices."
+        # The limit allows for NFC, which at most triples the length.
+        source = clean_text(envelope.source, "file name", 3 * len(envelope.source))
+        about += f" Bars show the loudness of {source}, {len(heights)} slices."
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" '

@@ -103,6 +103,15 @@ class TextTest(unittest.TestCase):
         self.assertEqual(text.title, "Tab here newline end")
         svg = covers.render("tiles", text, 1).svg
         ET.fromstring(svg.encode("utf-8"))
+        # A file name goes into the description; its control characters are removed too.
+        named = covers.Envelope(ENVELOPE.levels, 300.0, "take\x1b]0;hi\x07.wav")
+        root = ET.fromstring(covers.render("waveform", text, 1, named).svg.encode("utf-8"))
+        self.assertIn("loudness of take]0;hi.wav,", root.find(SVG + "desc").text)
+        # Only combining marks have no width; every style still draws them.
+        for style in covers.STYLES:
+            with self.subTest(style=style):
+                marks = covers.cover_text("\u0301", "\u0301", "\u0301")
+                ET.fromstring(covers.render(style, marks, 1, ENVELOPE).svg.encode("utf-8"))
 
     def test_empty_and_too_long_text_is_refused(self):
         with self.assertRaisesRegex(SplitterError, "title is empty"):

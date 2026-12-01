@@ -202,6 +202,14 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("is a folder, not a recording", out)
         self.assertNotIn("does not exist yet", out)
+        # Escape sequences in the cuts file are not passed to the terminal.
+        with open(cuts, "w") as handle:
+            source = "a.wav\\u001b]0;x\\u0007\\r\\u2028\\u202e"
+            handle.write('{"source": "%s", "cuts": [{"title": "A", "start": 0}]}' % source)
+        status, out, _ = _run("validate", cuts)
+        self.assertEqual(status, 0)
+        self.assertIn("a.wav?]0;x???? does not exist yet", out)
+        self.assertEqual(cli.shown("tab\there \u200b é ü"), "tab?here ? é ü")
 
     @unittest.skipIf(os.name != "posix" or os.geteuid() == 0, "needs a non-root POSIX user")
     def test_a_folder_that_cannot_be_written_gives_a_message(self):

@@ -15,6 +15,7 @@ import importlib.util
 import math
 import os
 import sys
+import unicodedata
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from . import SplitterError, __version__, plural
@@ -32,6 +33,19 @@ REFS_HELP = "folder of reference recordings, one file per song ('Song__2.wav' is
 CHARTS_HELP = "chord chart file (see examples/songs.example.tsv)"
 
 _find_spec: Callable[[str], object] = importlib.util.find_spec
+
+
+def shown(text: object) -> str:
+    """`text` safe to print: control, format and line-separator characters become '?'.
+
+    The Unicode categories replaced are Cc, Cf, Zl and Zp. Song names,
+    titles and paths can come from a cuts file or a file name written by
+    someone else; printed raw, an escape sequence in them could rewrite what
+    the terminal shows.
+    """
+    return "".join(
+        "?" if unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp") else ch for ch in str(text)
+    )
 
 
 def missing_audio_packages() -> List[str]:
@@ -299,9 +313,9 @@ def _cmd_match(args: argparse.Namespace) -> int:
     labels = match.label_spans(chroma, sections, references, args.max_cost, args.min_margin)
     print(f"{plural(len(references), 'reference')}; lower cost is a closer match")
     for label in labels:
-        others = "  ".join(f"{c.song} {c.cost:.3f}" for c in label.candidates[: args.top])
+        others = "  ".join(f"{shown(c.song)} {c.cost:.3f}" for c in label.candidates[: args.top])
         flag = "" if label.confident else "  (check by ear)"
-        print(f"  {t(label.start):>5}-{t(label.end):<5}  {label.title:<16} {others}{flag}")
+        print(f"  {t(label.start):>5}-{t(label.end):<5}  {shown(label.title):<16} {others}{flag}")
     return 0
 
 
@@ -313,8 +327,8 @@ def _cmd_timeline(args: argparse.Namespace) -> int:
     rows = match.timeline(chroma, feats.rms, references, window_s=args.window)
     print(f"every {args.window:g} s: best song (z), runner-up (z), level")
     for row in rows:
-        second = "" if row.runner_up is None else f"{row.runner_up:<12} {row.runner_up_z:+5.1f}"
-        print(f"  {t(row.start):>5}  {row.song:<12} {row.z:+5.1f}   {second}  {row.level_db:4.0f} dB")
+        second = "" if row.runner_up is None else f"{shown(row.runner_up):<12} {row.runner_up_z:+5.1f}"
+        print(f"  {t(row.start):>5}  {shown(row.song):<12} {row.z:+5.1f}   {second}  {row.level_db:4.0f} dB")
     return 0
 
 
@@ -336,7 +350,7 @@ def _cmd_keycheck(args: argparse.Namespace) -> int:
             raise SplitterError(f"{where}: {exc}") from None
     print("correlation of each section's notes with each chart (1 = perfect, 0 = unrelated)")
     for where, ranking in rows:
-        print(f"  {where:<11} " + "  ".join(f"{m.song} {m.score:+.2f}" for m in ranking[: args.top]))
+        print(f"  {where:<11} " + "  ".join(f"{shown(m.song)} {m.score:+.2f}" for m in ranking[: args.top]))
     return 0
 
 
@@ -377,7 +391,8 @@ def _cmd_propose(args: argparse.Namespace) -> int:
         min_margin=args.min_margin,
     )
     for proposal in found.proposals:
-        print(f"  {t(proposal.start):>5}-{t(proposal.end):<5}  {proposal.title:<16} {proposal.note}")
+        title, note = shown(proposal.title), shown(proposal.note)
+        print(f"  {t(proposal.start):>5}-{t(proposal.end):<5}  {title:<16} {note}")
     source = os.path.relpath(
         os.path.abspath(args.audio), os.path.dirname(os.path.abspath(args.out))
     )
@@ -401,11 +416,11 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     print(f"{args.cuts}: valid, {count} to export, {cutlist.skipped} skipped")
     for cut in cutlist.cuts:
         end = "end of recording" if cut.end is None else f"{cut.end:.2f} s"
-        print(f"  {export.output_name(cut):<32} {cut.start:8.2f} s - {end}")
+        print(f"  {shown(export.output_name(cut)):<32} {cut.start:8.2f} s - {end}")
     if os.path.isdir(cutlist.source):
-        print(f"note: the source {cutlist.source} is a folder, not a recording")
+        print(f"note: the source {shown(cutlist.source)} is a folder, not a recording")
     elif not os.path.isfile(cutlist.source):
-        print(f"note: the source recording {cutlist.source} does not exist yet")
+        print(f"note: the source recording {shown(cutlist.source)} does not exist yet")
     return 0
 
 
@@ -425,7 +440,7 @@ def _cmd_export(args: argparse.Namespace) -> int:
         if song.end_clamped:
             extras.append("end was past the end of the recording")
         print(
-            f"  {os.path.basename(song.path):<32} {song.duration:7.1f} s  gain {song.gain_db:+5.1f} dB"
+            f"  {shown(os.path.basename(song.path)):<32} {song.duration:7.1f} s  gain {song.gain_db:+5.1f} dB"
             + (f"  ({'; '.join(extras)})" if extras else "")
         )
     return 0
@@ -542,7 +557,7 @@ def _cmd_covers(args: argparse.Namespace) -> int:
     cover = made.cover
     drawn = ""
     if made.envelope is not None:
-        drawn = f" from the loudness of {made.envelope.source} ({plural(len(cover.heights), 'bar')})"
+        drawn = f" from the loudness of {shown(made.envelope.source)} ({plural(len(cover.heights), 'bar')})"
     print(
         f"wrote {made.path}: {cover.style} style{drawn}, seed {cover.seed}, "
         f"palette {cover.palette} ({made.reason})"
@@ -821,7 +836,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         return int(args.func(args) or 0)
     except SplitterError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {shown(exc)}", file=sys.stderr)
         return 2
     except ModuleNotFoundError as exc:
         if exc.name in AUDIO_PACKAGES:
@@ -833,7 +848,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 3
         raise
     except OSError as exc:
-        print(f"error: {_os_message(exc)}", file=sys.stderr)
+        print(f"error: {shown(_os_message(exc))}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)

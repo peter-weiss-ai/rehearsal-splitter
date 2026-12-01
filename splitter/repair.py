@@ -6,7 +6,7 @@ almost certainly damaged and leave every other sample as it was:
 * `declip` looks for runs of samples stuck at full scale and redraws each one
   with a cubic spline through the good samples on either side.
 * `declick` looks for a sample or a few samples that jump far off their
-  neighbours and come straight back. A jump that stays (the edge of a drum
+  neighbors and come straight back. A jump that stays (the edge of a drum
   hit) is not a click and is left alone.
 
 Audio is float, nominally in -1..1, either mono with shape (samples,) or
@@ -16,7 +16,7 @@ time-based settings are given in milliseconds. Inputs are never modified.
 Memory stays bounded however long the recording is: the audio is processed
 in blocks of `BLOCK_SECONDS`, each read with `PAD_SECONDS` of extra audio on
 both sides so that a repair near the edge of a block sees the same
-neighbourhood it would see in one pass. Only damage that starts inside a
+neighborhood it would see in one pass. Only damage that starts inside a
 block is counted for that block. `repair_file` streams a file through the
 same blocks, so a whole set never has to fit in memory.
 """
@@ -334,7 +334,7 @@ def declip(
     """Rebuild clipped peaks.
 
     Every run of two or more samples at or above `clip_level` is replaced by
-    a spline through its neighbours. The rebuilt samples are kept at or above
+    a spline through its neighbors. The rebuilt samples are kept at or above
     the clip level, so a peak can only grow back, never shrink. Runs longer
     than `max_run_ms` are left alone: that much missing signal cannot be
     guessed.
@@ -367,7 +367,7 @@ def declick(
     """Remove short clicks.
 
     A sample is suspicious when it sits further from the average of its two
-    neighbours than both `floor` (a quarter of full scale) and `sensitivity`
+    neighbors than both `floor` (a quarter of full scale) and `sensitivity`
     times what is normal around it: the mean jump over 5 ms on each side,
     whichever side is rougher. A suspicious run is only repaired if the
     signal comes back to where it was: if the level after the run differs
@@ -403,7 +403,7 @@ def repair(
 ) -> RepairResult:
     """Declip, then declick, and report what was done.
 
-    The result is not limited or normalised. Rebuilt peaks need headroom, so
+    The result is not limited or normalized. Rebuilt peaks need headroom, so
     the audio may exceed full scale; scale it down (as `export` does) rather
     than clipping it again.
 

@@ -8,7 +8,7 @@ Every command here was run from the root of a fresh copy of the repository, afte
 python3 -m splitter demo --out demo-output
 ```
 
-The demo synthesises a five-minute "rehearsal" with known answers (four songs that have a reference recording, one jam that does not, quiet gaps, an overloaded passage, and a second copy recorded by another device that starts late and whose clock runs slow), runs every step on it, and prints what it found next to the truth. It writes only into a new or empty folder; `--force` lets it replace its own files in a folder it used before. This is its complete output:
+The demo synthesizes a five-minute "rehearsal" with known answers (four songs that have a reference recording, one jam that does not, quiet gaps, an overloaded passage, and a second copy recorded by another device that starts late and whose clock runs slow), runs every step on it, and prints what it found next to the truth. It writes only into a new or empty folder; `--force` lets it replace its own files in a folder it used before. This is its complete output:
 
 ```text
 Wrote the synthetic rehearsal and its references to demo-output

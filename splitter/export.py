@@ -100,10 +100,10 @@ class CutList:
         skipped: number of cuts marked "skip": true.
         fade_in: seconds of fade-in at the start of each song.
         fade_out: seconds of fade-out at the end of each song.
-        target_rms_db: loudness each song is levelled to (gated RMS, dBFS).
-        peak_db: highest peak allowed after levelling (dBFS).
-        max_gain_db: most gain levelling may add.
-        repair: whether to declip and declick before levelling.
+        target_rms_db: loudness each song is leveled to (gated RMS, dBFS).
+        peak_db: highest peak allowed after leveling (dBFS).
+        max_gain_db: most gain leveling may add.
+        repair: whether to declip and declick before leveling.
     """
 
     source: str
@@ -125,7 +125,7 @@ class ExportedSong:
         path: the WAV file.
         cut: the cut it came from.
         duration: length in seconds.
-        gain_db: gain applied by levelling.
+        gain_db: gain applied by leveling.
         peak_limited: True when the peak ceiling, not the loudness target, set the gain.
         clipped_runs: clipped passages rebuilt by the repair.
         clicks: clicks removed by the repair.
@@ -559,7 +559,7 @@ def export(
 
     Each cut is read from the source at its own sample rate and channel
     count, repaired (unless the cuts file says "repair": false), faded,
-    levelled and written as 16-bit PCM. Only one cut is in memory at a time,
+    leveled and written as 16-bit PCM. Only one cut is in memory at a time,
     as 32-bit floats, and the steps work on it in place.
 
     Args:

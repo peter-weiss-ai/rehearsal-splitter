@@ -15,7 +15,7 @@ The method, in two stages:
    sound changes, 200 values per second, on a log scale so that quiet and
    loud passages both count). The second recording is cut into windows
    (30 seconds by default) and each window is found on the first recording
-   by normalised cross-correlation. A window is *weak* when its best
+   by normalized cross-correlation. A window is *weak* when its best
    correlation is low, or when another position more than two seconds away
    scores almost as well (silence, a repeated groove). Weak windows are not
    used.
@@ -26,7 +26,7 @@ The method, in two stages:
    steady noise floor only adds a constant, which the correlation ignores.
 
 A straight line, first time = offset + rate * second time, is then fitted to
-the window centres: a robust line first (median of pairwise slopes), then
+the window centers: a robust line first (median of pairwise slopes), then
 least squares on the windows close to it. Windows far from the robust line
 are reported as outliers and not used. The result says how many windows
 agreed and how far they scatter around the line, so a person can judge
@@ -42,7 +42,7 @@ import numpy as np
 from . import SplitterError
 
 SYNC_SR = 8000
-"""Sample rate, in Hz, at which both recordings are analysed."""
+"""Sample rate, in Hz, at which both recordings are analyzed."""
 
 ENVELOPE_HOP = 40
 """Samples between coarse envelope frames (200 frames per second)."""
@@ -84,9 +84,9 @@ class WindowMatch:
     """Where one window of the second recording was found on the first.
 
     Attributes:
-        time: centre of the window on the second recording, in seconds.
+        time: center of the window on the second recording, in seconds.
         position: the matching moment on the first recording, in seconds.
-        score: coarse normalised cross-correlation (1 is a perfect match).
+        score: coarse normalized cross-correlation (1 is a perfect match).
         margin: how far the score is ahead of the best position more than 2 s away.
         refined: True when the fine stage confirmed and sharpened the position.
         status: 'used', 'weak' (score or margin too low) or 'outlier' (off the fitted line).
@@ -159,7 +159,7 @@ def to_sync_rate(y: np.ndarray, sr: int) -> np.ndarray:
 
 
 def onset_envelope(y: np.ndarray) -> np.ndarray:
-    """Coarse, log-scale onset envelope of audio at `SYNC_SR`, standardised.
+    """Coarse, log-scale onset envelope of audio at `SYNC_SR`, standardized.
 
     One value per `ENVELOPE_HOP` samples.
     """
@@ -191,7 +191,7 @@ def power_flux(y: np.ndarray, n_fft: int = 256) -> np.ndarray:
 def best_offset(
     window: np.ndarray, target: np.ndarray, frame_rate: float = ENVELOPE_RATE
 ) -> Tuple[float, float, float]:
-    """Find `window` inside `target` by normalised cross-correlation.
+    """Find `window` inside `target` by normalized cross-correlation.
 
     The correlation at every position is the Pearson correlation between the
     window and the stretch of target under it, so loud and quiet stretches
@@ -288,7 +288,7 @@ def _theil_sen(x: np.ndarray, y: np.ndarray) -> Tuple[float, float]:
 
 
 def confidence_label(used: int, rms_error_ms: float, median_score: float) -> str:
-    """Summarise a fit in one word.
+    """Summarize a fit in one word.
 
     'high': at least four windows, scattering by at most 5 ms rms, with a
     median correlation of at least 0.5. 'medium': at least two windows within
@@ -310,7 +310,7 @@ def fit(
     """Fit offset and rate to window matches.
 
     Args:
-        matches: (centre on second, matching moment on first, score, margin,
+        matches: (center on second, matching moment on first, score, margin,
             refined) for every window.
         min_score: lowest correlation a window needs to be used.
         min_margin: smallest lead over a distant competing position.

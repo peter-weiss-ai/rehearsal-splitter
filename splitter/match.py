@@ -30,10 +30,10 @@ PathLike = Union[str, "os.PathLike[str]"]
 AUDIO_SUFFIXES: Tuple[str, ...] = (".wav", ".flac", ".ogg", ".aiff", ".aif", ".mp3")
 
 # With fewer takes than this there is no meaningful spread across takes, so
-# costs are standardised across songs within each take instead.
+# costs are standardized across songs within each take instead.
 MIN_TAKES_FOR_PER_SONG_Z = 3
 
-# Defaults of the labelling rule in `label_spans`. They were set on the
+# Defaults of the labeling rule in `label_spans`. They were set on the
 # synthetic demo and are parameters, not constants of nature.
 DEFAULT_MAX_COST = 0.12
 DEFAULT_MIN_MARGIN = 0.03
@@ -73,7 +73,7 @@ class Candidate:
     Attributes:
         song: the reference song.
         cost: lowest alignment cost among the references of the song (lower is better).
-        z: the cost standardised as described in `standardise_costs` (lower is better).
+        z: the cost standardized as described in `standardize_costs` (lower is better).
         start: where the song sits in the take, in seconds.
         end: where it ends, in seconds.
     """
@@ -173,16 +173,16 @@ def align(query: np.ndarray, target: np.ndarray) -> Alignment:
     return Alignment(cost=cost, start=first / MATCH_RATE, end=(last + 1) / MATCH_RATE)
 
 
-def standardise_costs(costs: np.ndarray) -> np.ndarray:
+def standardize_costs(costs: np.ndarray) -> np.ndarray:
     """Turn a (takes x songs) cost matrix into z-scores that are always finite.
 
     Some references match everything a little (a drone, a very common chord
     loop). With three or more takes, each song's costs are therefore
-    standardised across the takes: z says how unusually close the match to
+    standardized across the takes: z says how unusually close the match to
     one take is, compared with the other takes.
 
     With one or two takes that spread does not exist (the standard deviation
-    is zero or meaningless), so costs are standardised across the songs within
+    is zero or meaningless), so costs are standardized across the songs within
     each take instead. Where there is still no spread, for example a single
     take and a single reference, z is 0 rather than NaN.
     """
@@ -190,10 +190,10 @@ def standardise_costs(costs: np.ndarray) -> np.ndarray:
     if costs.ndim != 2:
         raise ValueError("costs must be a (takes x songs) matrix")
     axis = 0 if costs.shape[0] >= MIN_TAKES_FOR_PER_SONG_Z else 1
-    centred = costs - costs.mean(axis=axis, keepdims=True)
+    centered = costs - costs.mean(axis=axis, keepdims=True)
     spread = costs.std(axis=axis, keepdims=True)
     usable = spread > _SMALL
-    return np.where(usable, centred / np.where(usable, spread, 1.0), 0.0)
+    return np.where(usable, centered / np.where(usable, spread, 1.0), 0.0)
 
 
 def song_names(references: Sequence[Reference]) -> List[str]:
@@ -240,7 +240,7 @@ def rank_takes(
     if not alignments:
         return []
     costs = np.array([[per_song[name].cost for name in names] for per_song in alignments])
-    z = standardise_costs(costs)
+    z = standardize_costs(costs)
     ranked: List[List[Candidate]] = []
     for row, per_song in enumerate(alignments):
         candidates = [
@@ -366,7 +366,7 @@ def timeline(
     references: Sequence[Reference],
     window_s: float = 20.0,
 ) -> List[TimelineRow]:
-    """Summarise, window by window, which song a take sounds like.
+    """Summarize, window by window, which song a take sounds like.
 
     Some references resemble everything a little (common chords), so raw
     scores are not compared directly. Each song's baseline is its own 20th
@@ -386,9 +386,9 @@ def timeline(
     if window_s <= 0:
         raise SplitterError("window length must be positive")
     names, scores = similarity_scores(chroma, references)
-    centre = np.percentile(scores, TIMELINE_BASELINE_PERCENTILE, axis=1, keepdims=True)
+    center = np.percentile(scores, TIMELINE_BASELINE_PERCENTILE, axis=1, keepdims=True)
     spread = float(scores.std())
-    z = (scores - centre) / (spread if spread > _SMALL else 1.0)
+    z = (scores - center) / (spread if spread > _SMALL else 1.0)
 
     rms = np.asarray(rms, dtype=np.float64)
     loudest = float(rms.max()) if rms.size else 0.0

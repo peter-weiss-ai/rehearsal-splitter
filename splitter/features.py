@@ -3,7 +3,7 @@
 Every recording is reduced to:
 
 * chroma: how much energy each of the 12 pitch classes has, about 5 times a
-  second (CENS chroma, which is smoothed and normalised so that it reflects
+  second (CENS chroma, which is smoothed and normalized so that it reflects
   harmony and ignores loudness and timbre);
 * rms: the loudness of each frame, on the same time grid.
 
@@ -194,10 +194,10 @@ def load_mono(
 
 
 def frame_rms(y: np.ndarray, block_frames: int = BLOCK_FRAMES) -> np.ndarray:
-    """Loudness of every feature frame: RMS over 2 * HOP samples centred on each frame.
+    """Loudness of every feature frame: RMS over 2 * HOP samples centered on each frame.
 
     Gives the same values as `librosa.feature.rms(y=y, frame_length=2 * HOP,
-    hop_length=HOP)` (centred frames, zero padding at the ends), but works
+    hop_length=HOP)` (centered frames, zero padding at the ends), but works
     block by block instead of building a frame matrix twice the size of the
     recording.
     """
@@ -349,7 +349,7 @@ def features(path: PathLike, cache_dir: Optional[PathLike] = None) -> Features:
 
 
 def downsample(chroma: np.ndarray, factor: int = MATCH_DOWNSAMPLE) -> np.ndarray:
-    """Average groups of `factor` frames and re-normalise each column to unit length.
+    """Average groups of `factor` frames and re-normalize each column to unit length.
 
     Halving the frame rate halves the cost of every comparison in `match`.
     A recording shorter than one group is returned as a single averaged frame.

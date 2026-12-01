@@ -253,8 +253,8 @@ class OldTag:
     complete: bool
 
 
-def _unsynchronise_undo(data: bytes) -> bytes:
-    """Reverse ID3 unsynchronisation, which inserts 0x00 after every 0xFF."""
+def _unsynchronize_undo(data: bytes) -> bytes:
+    """Reverse ID3 unsynchronization, which inserts 0x00 after every 0xFF."""
     return data.replace(b"\xff\x00", b"\xff")
 
 
@@ -320,7 +320,7 @@ def _frames(body: bytes, version: int) -> Iterator[Tuple[str, int, bytes]]:
 def read_tag(data: bytes) -> OldTag:
     """Read the fields this module writes from the first ID3v2 tag of `data`.
 
-    Versions 2.3 and 2.4 are read, including unsynchronised tags and an
+    Versions 2.3 and 2.4 are read, including unsynchronized tags and an
     extended header. Version 2.2 (three-letter frame ids) is not: it gives
     an empty, incomplete result. A file without a tag gives an empty,
     complete result.
@@ -336,7 +336,7 @@ def read_tag(data: bytes) -> OldTag:
         return OldTag(Tags(), (), False)
     body = data[_HEADER_SIZE : _HEADER_SIZE + size]
     if version == 3 and flags & 0x80:
-        body = _unsynchronise_undo(body)
+        body = _unsynchronize_undo(body)
     if flags & 0x40 and len(body) >= 4:  # extended header: skip it
         if version == 3:
             body = body[4 + struct.unpack(">I", body[:4])[0] :]
@@ -379,11 +379,11 @@ def _frame_payload(payload: bytes, frame_flags: int, version: int, tag_unsync: b
     if version == 3:
         # %ijk00000: compression, encryption, grouping
         return None if frame_flags & 0xE0 else payload
-    # %0h00kmnp: grouping, compression, encryption, unsynchronisation, data length
+    # %0h00kmnp: grouping, compression, encryption, unsynchronization, data length
     if frame_flags & 0x4C:
         return None
     if frame_flags & 0x02 or tag_unsync:
-        payload = _unsynchronise_undo(payload)
+        payload = _unsynchronize_undo(payload)
     if frame_flags & 0x01:
         payload = payload[4:]  # a syncsafe data length comes first
     return payload

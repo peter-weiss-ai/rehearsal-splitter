@@ -57,7 +57,7 @@ class Gap:
 
 
 def _moving_average(values: np.ndarray, width: int) -> np.ndarray:
-    """Centred moving average that shrinks its window at the edges instead of padding with zeros."""
+    """Centered moving average that shrinks its window at the edges instead of padding with zeros."""
     if width <= 1:
         return values.astype(np.float64)
     kernel = np.ones(width)
@@ -176,7 +176,7 @@ def quietest_point(
 def gaps_between(
     spans: Sequence[Span], rms: np.ndarray, frame_rate: float = FRAME_RATE
 ) -> List[Gap]:
-    """Return the gap between each pair of neighbouring stretches, with its candidate cut point."""
+    """Return the gap between each pair of neighboring stretches, with its candidate cut point."""
     found: List[Gap] = []
     for before, after in zip(spans, spans[1:]):
         cut, depth = quietest_point(rms, before.end, after.start, frame_rate)
@@ -195,7 +195,7 @@ def cut_times(
 
     Each cut starts `lead_in` seconds before the music and ends `tail` seconds
     after it, to leave room for the fades, but never crosses the candidate
-    cut point of the neighbouring gap. Cuts therefore never overlap.
+    cut point of the neighboring gap. Cuts therefore never overlap.
 
     Args:
         spans: stretches of music, in order.

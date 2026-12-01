@@ -142,11 +142,11 @@ class ReadOldTagTest(unittest.TestCase):
         self.assertEqual(old.other_frames, ("COMM",))
         self.assertTrue(old.complete)
 
-    def test_unsynchronised_tag_and_utf16_cover_description(self):
+    def test_unsynchronized_tag_and_utf16_cover_description(self):
         apic = b"\x01image/jpeg\x00\x03" + "cover".encode("utf-16") + b"\x00\x00" + JPEG
         body = _frame("APIC", apic) + _frame("TALB", b"\x01" + "Démo".encode("utf-16"))
-        unsynchronised = body.replace(b"\xff", b"\xff\x00")
-        data = b"ID3\x03\x00\x80" + id3.syncsafe(len(unsynchronised)) + unsynchronised
+        unsynchronized = body.replace(b"\xff", b"\xff\x00")
+        data = b"ID3\x03\x00\x80" + id3.syncsafe(len(unsynchronized)) + unsynchronized
         old = id3.read_tag(data)
         self.assertEqual(old.tags.cover, JPEG)
         self.assertEqual(old.tags.album, "Démo")

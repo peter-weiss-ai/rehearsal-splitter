@@ -1,7 +1,7 @@
 """A synthetic rehearsal with known answers, and the demo that runs on it.
 
 Nothing here is a real recording. Each "song" is a chord progression played
-by a simple additive synthesiser with a noise-burst beat. Songs differ in key
+by a simple additive synthesizer with a noise-burst beat. Songs differ in key
 and tempo, every performance uses its own random accents, and the rehearsal
 plays each song at a different tempo from its reference recording. That makes
 the matching problem easy compared with a real room, but it gives exact
@@ -172,12 +172,12 @@ def _midi_to_hz(note: float) -> float:
 
 
 def render_song(song: Song, sr: int = DEMO_SR, tempo_scale: float = 1.0, seed: int = 0) -> np.ndarray:
-    """Synthesise one performance of a song as mono float64 audio peaking at `SONG_LEVEL`.
+    """Synthesize one performance of a song as mono float64 audio peaking at `SONG_LEVEL`.
 
     Each beat plays the bar's chord (bass note plus chord tones) with a random
     accent, a noise burst for the drum, and sometimes an off-beat melody note
-    (a chord tone or a neighbouring note) and ghost hit. The seed also sets
-    the instrument's tone colour. Two calls with different seeds give two
+    (a chord tone or a neighboring note) and ghost hit. The seed also sets
+    the instrument's tone color. Two calls with different seeds give two
     different performances of the same song.
 
     Args:
@@ -189,7 +189,7 @@ def render_song(song: Song, sr: int = DEMO_SR, tempo_scale: float = 1.0, seed: i
     if tempo_scale <= 0:
         raise ValueError("tempo_scale must be positive")
     rng = np.random.RandomState(seed)
-    colour = (1.0, rng.uniform(0.3, 0.7), rng.uniform(0.15, 0.45), rng.uniform(0.1, 0.3))
+    color = (1.0, rng.uniform(0.3, 0.7), rng.uniform(0.15, 0.45), rng.uniform(0.1, 0.3))
     beat = int(round(sr * 60.0 / (song.tempo * tempo_scale)))
     half = beat // 2
     bars = song.bars()
@@ -200,7 +200,7 @@ def render_song(song: Song, sr: int = DEMO_SR, tempo_scale: float = 1.0, seed: i
         for beat_in_bar in range(4):
             at = (bar * 4 + beat_in_bar) * beat
             accent = rng.uniform(0.55, 1.0)
-            strum = sum(_tone(_midi_to_hz(note), beat, sr, colour) for note in notes)
+            strum = sum(_tone(_midi_to_hz(note), beat, sr, color) for note in notes)
             out[at : at + beat] += accent * strum * _envelope(beat, sr, 0.5)
             out[at : at + beat] += (
                 DRUM_LEVEL * rng.uniform(0.6, 1.6) * rng.standard_normal(beat) * _envelope(beat, sr, 0.03)
@@ -208,7 +208,7 @@ def render_song(song: Song, sr: int = DEMO_SR, tempo_scale: float = 1.0, seed: i
             if rng.uniform() < 0.6:
                 melody = 60 + classes[rng.randint(len(classes))] + rng.choice((0, 0, 0, -2, 2))
                 out[at + half : at + half + half] += (
-                    1.5 * _tone(_midi_to_hz(melody), half, sr, colour) * _envelope(half, sr, 0.2)
+                    1.5 * _tone(_midi_to_hz(melody), half, sr, color) * _envelope(half, sr, 0.2)
                 )
             if rng.uniform() < 0.4:
                 out[at + half : at + half + half] += (

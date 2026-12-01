@@ -252,17 +252,17 @@ def _heights(levels_db: Sequence[float], range_db: float = RANGE_DB) -> List[flo
     return [max(0.0, min(1.0, (db + range_db) / range_db)) for db in levels_db]
 
 
-def _bars(xs: Sequence[float], heights: Sequence[float], centre: float, tallest: float, width: float) -> str:
-    """Path data for mirrored vertical bars along a centre line (drawn with a stroke)."""
+def _bars(xs: Sequence[float], heights: Sequence[float], center: float, tallest: float, width: float) -> str:
+    """Path data for mirrored vertical bars along a center line (drawn with a stroke)."""
     shortest = 1.6
     return "".join(
-        f"M{_n(x)} {_n(centre - drawn / 2)}V{_n(centre + drawn / 2)}"
+        f"M{_n(x)} {_n(center - drawn / 2)}V{_n(center + drawn / 2)}"
         for x, drawn in ((x, shortest + h * (tallest - shortest)) for x, h in zip(xs, heights))
     )
 
 
-def _stroke_path(data: str, colour: str, width: float) -> str:
-    return f'<path d="{data}" stroke="{colour}" stroke-width="{_n(width)}" fill="none"/>' if data else ""
+def _stroke_path(data: str, color: str, width: float) -> str:
+    return f'<path d="{data}" stroke="{color}" stroke-width="{_n(width)}" fill="none"/>' if data else ""
 
 
 def _nested_cover(svg: str, prefix: str, x: float, y: float, size: float) -> str:
@@ -289,7 +289,7 @@ def track_covers(titles: Sequence[str]) -> List[covers.Cover]:
     """One cover per track, as `covers` would choose them for five sets in a row.
 
     Each cover's seed comes from its words and its style is the next in the
-    rotation, so no two neighbouring tracks share a style.
+    rotation, so no two neighboring tracks share a style.
     """
     history: List[str] = []
     made = []
@@ -361,47 +361,47 @@ def draw_split(numbers: Dict[str, Any]) -> str:
         )
     body.append(_text(92, 156, "loudness", 12, MUTED, anchor="end"))
     body.append(_text(92, 208, "found", 12, MUTED, anchor="end"))
-    colours = []
+    colors = []
     for span, track in zip(numbers["found"], tracks):
-        colour = BLUE if track["named"] else ORANGE
-        colours.append(colour)
+        color = BLUE if track["named"] else ORANGE
+        colors.append(color)
         width = x(span["end"]) - x(span["start"])
         body.append(
-            f'<rect x="{_n(x(span["start"]))}" y="200" width="{_n(width)}" height="8" rx="2" fill="{colour}"/>'
+            f'<rect x="{_n(x(span["start"]))}" y="200" width="{_n(width)}" height="8" rx="2" fill="{color}"/>'
         )
 
-    # The loudness strip: one bar per slice, coloured by the found stretch it overlaps.
+    # The loudness strip: one bar per slice, colored by the found stretch it overlaps.
     heights = _heights(numbers["loudness_db"])
     step = duration / len(heights)
     groups: Dict[str, Tuple[List[float], List[float]]] = {QUIET: ([], [])}
-    for colour in colours:
-        groups.setdefault(colour, ([], []))
+    for color in colors:
+        groups.setdefault(color, ([], []))
     for index, height in enumerate(heights):
         first, last = index * step, (index + 1) * step
-        colour = QUIET
-        for span, span_colour in zip(numbers["found"], colours):
+        color = QUIET
+        for span, span_color in zip(numbers["found"], colors):
             if span["start"] < last and first < span["end"]:
-                colour = span_colour
-        groups[colour][0].append(x((first + last) / 2))
-        groups[colour][1].append(height)
+                color = span_color
+        groups[color][0].append(x((first + last) / 2))
+        groups[color][1].append(height)
     pitch = (x1 - x0) / len(heights)
-    for colour, (xs, hs) in groups.items():
-        body.append(_stroke_path(_bars(xs, hs, 152.0, 76.0, pitch * 0.68), colour, pitch * 0.68))
+    for color, (xs, hs) in groups.items():
+        body.append(_stroke_path(_bars(xs, hs, 152.0, 76.0, pitch * 0.68), color, pitch * 0.68))
 
     # Each proposed cut fans out to its track.
     gap = 13.0
     tile_w = (912.0 - gap * (count - 1)) / count
     tile_top, tile_h = 290.0, 132.0
-    for index, (track, colour) in enumerate(zip(tracks, colours)):
+    for index, (track, color) in enumerate(zip(tracks, colors)):
         tx = 24.0 + index * (tile_w + gap)
         end = track["end"] if track["end"] is not None else duration
         body.append(
             f'<polygon points="{_n(x(track["start"]))},212 {_n(x(end))},212 '
-            f'{_n(tx + tile_w)},{_n(tile_top)} {_n(tx)},{_n(tile_top)}" fill="{colour}" fill-opacity="0.08"/>'
+            f'{_n(tx + tile_w)},{_n(tile_top)} {_n(tx)},{_n(tile_top)}" fill="{color}" fill-opacity="0.08"/>'
         )
 
     made = track_covers([t["title"] for t in tracks])
-    for index, (track, colour, cover) in enumerate(zip(tracks, colours, made)):
+    for index, (track, color, cover) in enumerate(zip(tracks, colors, made)):
         tx = 24.0 + index * (tile_w + gap)
         border = LINE if track["named"] else ORANGE
         body.append(
@@ -453,12 +453,12 @@ def draw_split(numbers: Dict[str, Any]) -> str:
     return _document(492, label, about, body)
 
 
-def _arrow(x_from: float, x_to: float, y: float, colour: str) -> List[str]:
+def _arrow(x_from: float, x_to: float, y: float, color: str) -> List[str]:
     """A horizontal arrow from `x_from` to `x_to` (pointing right)."""
     return [
-        f'<rect x="{_n(x_from)}" y="{_n(y - 1)}" width="{_n(x_to - x_from - 7)}" height="2" fill="{colour}"/>',
-        f'<rect x="{_n(x_from)}" y="{_n(y - 6)}" width="2" height="12" fill="{colour}"/>',
-        f'<polygon points="{_n(x_to)},{_n(y)} {_n(x_to - 9)},{_n(y - 5)} {_n(x_to - 9)},{_n(y + 5)}" fill="{colour}"/>',
+        f'<rect x="{_n(x_from)}" y="{_n(y - 1)}" width="{_n(x_to - x_from - 7)}" height="2" fill="{color}"/>',
+        f'<rect x="{_n(x_from)}" y="{_n(y - 6)}" width="2" height="12" fill="{color}"/>',
+        f'<polygon points="{_n(x_to)},{_n(y)} {_n(x_to - 9)},{_n(y - 5)} {_n(x_to - 9)},{_n(y + 5)}" fill="{color}"/>',
     ]
 
 
@@ -497,19 +497,19 @@ def draw_sync(numbers: Dict[str, Any]) -> str:
         body.append(_text(gx, 260, f"{tick} s", 12, MUTED, anchor="middle"))
         tick += 2
     pitch = (lx1 - lx0) * step / zoom
-    first_centre, second_centre = 132.0, 220.0
-    body.append(_text(116, first_centre + 4, "first recording", 12, MUTED, anchor="end"))
-    body.append(_text(116, second_centre + 4, "second device", 12, MUTED, anchor="end"))
-    for levels, centre, colour in ((s["first_db"], first_centre, BLUE), (s["second_db"], second_centre, ORANGE)):
+    first_center, second_center = 132.0, 220.0
+    body.append(_text(116, first_center + 4, "first recording", 12, MUTED, anchor="end"))
+    body.append(_text(116, second_center + 4, "second device", 12, MUTED, anchor="end"))
+    for levels, center, color in ((s["first_db"], first_center, BLUE), (s["second_db"], second_center, ORANGE)):
         xs = [lx((i + 0.5) * step) for i in range(len(levels))]
         heights = _heights(levels, ZOOM_RANGE_DB)
-        body.append(_stroke_path(_bars(xs, heights, centre, 40.0, pitch * 0.6), colour, pitch * 0.6))
+        body.append(_stroke_path(_bars(xs, heights, center, 40.0, pitch * 0.6), color, pitch * 0.6))
     # The same moment, the start of the first song, on both clocks.
     on_first = numbers["true_songs"][0]["start"]
     on_second = (on_first - s["offset_s"]) / s["rate"]
-    for at, centre in ((on_first, first_centre), (on_second, second_centre)):
+    for at, center in ((on_first, first_center), (on_second, second_center)):
         body.append(
-            f'<line x1="{_n(lx(at))}" y1="{_n(centre - 26)}" x2="{_n(lx(at))}" y2="{_n(centre + 26)}" '
+            f'<line x1="{_n(lx(at))}" y1="{_n(center - 26)}" x2="{_n(lx(at))}" y2="{_n(center + 26)}" '
             f'stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 3"/>'
         )
     body.extend(_arrow(lx(on_second), lx(on_first), 176.0, INK))

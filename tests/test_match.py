@@ -68,12 +68,12 @@ class MatchTest(unittest.TestCase):
         single = match.rank_takes([chroma], self.references[:1])[0]
         self.assertEqual(single[0].z, 0.0)
 
-    def test_standardise_costs_is_finite_in_every_shape(self):
+    def test_standardize_costs_is_finite_in_every_shape(self):
         for shape in ((1, 1), (1, 4), (2, 3), (5, 3)):
             with self.subTest(shape=shape):
                 costs = np.random.RandomState(0).uniform(0.0, 0.5, size=shape)
-                self.assertTrue(np.all(np.isfinite(match.standardise_costs(costs))))
-        self.assertTrue(np.all(match.standardise_costs(np.full((4, 3), 0.2)) == 0.0))
+                self.assertTrue(np.all(np.isfinite(match.standardize_costs(costs))))
+        self.assertTrue(np.all(match.standardize_costs(np.full((4, 3), 0.2)) == 0.0))
 
     def test_label_spans_names_known_song_and_leaves_unknown(self):
         chroma, start, end = self.takes[1.0]

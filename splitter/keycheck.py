@@ -139,26 +139,26 @@ def chord_tones(chord: str) -> List[Tuple[int, float]]:
     return tones
 
 
-def _standardise(values: "np.ndarray") -> "np.ndarray":
+def _standardize(values: "np.ndarray") -> "np.ndarray":
     """Shift to zero mean and scale to unit spread; a flat profile becomes all zeros."""
     import numpy as np
 
-    centred = values - values.mean()
-    spread = centred.std()
+    centered = values - values.mean()
+    spread = centered.std()
     if spread < 1e-12:
-        return np.zeros_like(centred)
-    return centred / spread
+        return np.zeros_like(centered)
+    return centered / spread
 
 
 def chart_profile(chords: Sequence[str]) -> "np.ndarray":
-    """Return the standardised 12-number pitch-class profile of a chord sequence."""
+    """Return the standardized 12-number pitch-class profile of a chord sequence."""
     import numpy as np
 
     weights = np.zeros(12)
     for chord in chords:
         for pitch_class, weight in chord_tones(chord):
             weights[pitch_class] += weight
-    return _standardise(weights)
+    return _standardize(weights)
 
 
 def parse_charts(text: str, source: str = "chart file") -> List[Chart]:
@@ -224,7 +224,7 @@ def load_charts(path: PathLike) -> List[Chart]:
 
 
 def section_profile(y: "np.ndarray", sr: int) -> "np.ndarray":
-    """Return the standardised pitch-class profile of mono audio.
+    """Return the standardized pitch-class profile of mono audio.
 
     The quietest 30 percent of frames are ignored, so pauses and count-ins do
     not dilute the profile.
@@ -259,7 +259,7 @@ def section_profile(y: "np.ndarray", sr: int) -> "np.ndarray":
     loud = rms > np.percentile(rms, 30)
     if not loud.any():  # constant level, for example a steady tone
         loud = np.ones(frames, dtype=bool)
-    profile = _standardise(chroma[:, loud].mean(axis=1).astype(np.float64))
+    profile = _standardize(chroma[:, loud].mean(axis=1).astype(np.float64))
     if not profile.any():
         raise NoNotesError("no notes found: every pitch class is equally strong in the section")
     return profile

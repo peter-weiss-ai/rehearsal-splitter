@@ -1,4 +1,4 @@
-"""Tests for splitter.export: cutting, fades, levelling and WAV output."""
+"""Tests for splitter.export: cutting, fades, leveling and WAV output."""
 import json
 import os
 import tempfile

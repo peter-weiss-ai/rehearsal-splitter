@@ -17,7 +17,7 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 ## What it does
 
 - Finds the stretches of music in a recording, and the quiet gaps between them, from loudness alone, and proposes the quietest moment of each gap as a cut point.
-- Proposes a name for each stretch by aligning its chroma (energy in each of the 12 pitch classes over time) with reference recordings of known songs, allowing the tempo to differ by up to a factor of two. A weak or close match is labelled `Unknown 1`, `Unknown 2`, ... instead of a guess.
+- Proposes a name for each stretch by aligning its chroma (energy in each of the 12 pitch classes over time) with reference recordings of known songs, allowing the tempo to differ by up to a factor of two. A weak or close match is labeled `Unknown 1`, `Unknown 2`, ... instead of a guess.
 - Cross-checks each name with a key check that needs no reference recording: it correlates how much of each of the 12 pitch classes the section holds with a profile built from each song's simple chord chart.
 - Writes the proposal as a cuts file (JSON) for a person to check and edit. `export` then cuts exactly what the file says: it rebuilds clipped peaks, removes clicks, fades, levels, and writes one 16-bit WAV file per song.
 - Lines up two recordings of the same performance made by different devices: it estimates the offset (where the second starts on the first one's clock) and the clock drift (how far one device's clock gains on the other's), with a report of how many 30-second windows agreed.
@@ -36,7 +36,7 @@ python3 -m pip install -r requirements.txt
 python3 -m splitter demo --out demo-output
 ```
 
-The demo synthesises a five-minute "rehearsal" with known answers (four songs with a reference recording, one jam without, quiet gaps, an overloaded passage, and a second copy from another device that starts late and whose clock runs slow), runs every step on it, and prints what it found next to the truth. The first two steps of its output:
+The demo synthesizes a five-minute "rehearsal" with known answers (four songs with a reference recording, one jam without, quiet gaps, an overloaded passage, and a second copy from another device that starts late and whose clock runs slow), runs every step on it, and prints what it found next to the truth. The first two steps of its output:
 
 ```text
 Wrote the synthetic rehearsal and its references to demo-output
@@ -103,8 +103,8 @@ The method in plain words:
 2. **Gaps.** Loudness is measured relative to the recording's own loud level (its 95th percentile). A gap is a stretch that stays more than 16 dB below that for at least two seconds (both numbers are options); shorter dips are pauses inside a song. If the music never stops, no gap is reported.
 3. **Matching.** Each stretch of music is compared with every reference recording by subsequence dynamic time warping over cosine distance: the shorter sequence is fitted inside the longer one, each step moving one or two frames, so tempos may differ by up to 2x. The cost is the mean distance along the best path. A stretch is named only if its best cost is at most 0.12 and beats the runner-up by at least 0.03; otherwise it is `Unknown N` with the candidates listed.
 4. **Key check.** A chord chart becomes a 12-number profile of how often each pitch class is a chord tone, and the section's average chroma over its louder frames is correlated with each profile. It needs no recording of the song, so it is an independent second opinion. Sections under four seconds, or silent ones, get no key check.
-5. **Export.** Each cut is read at its own sample rate and channel count, declipped (a cubic spline through the good samples on either side of each clipped run) and declicked ten seconds at a time, then faded, levelled to a gated RMS target with a peak ceiling, and written as 16-bit WAV through a temporary file and a rename.
-6. **Sync.** Both recordings become onset envelopes. Thirty-second windows of the second are found in the first by normalised cross-correlation, first on a log-scale envelope (robust), then refined on a linear-power onset curve with 1 ms resolution. Ambiguous windows are rejected, a robust line is fitted, and windows far from it are reported as outliers.
+5. **Export.** Each cut is read at its own sample rate and channel count, declipped (a cubic spline through the good samples on either side of each clipped run) and declicked ten seconds at a time, then faded, leveled to a gated RMS target with a peak ceiling, and written as 16-bit WAV through a temporary file and a rename.
+6. **Sync.** Both recordings become onset envelopes. Thirty-second windows of the second are found in the first by normalized cross-correlation, first on a log-scale envelope (robust), then refined on a linear-power onset curve with 1 ms resolution. Ambiguous windows are rejected, a robust line is fitted, and windows far from it are reported as outliers.
 7. **Covers.** The style is the one given, or the next in the rotation: never the last style used, otherwise the one unused for longest. A seed picks the palette and every shape, so a cover can be drawn again exactly. For the waveform, the recording is cut into 90 equal slices, and each bar's height is the slice's level in decibels, from 40 dB below the loudest slice (a dot) to the loudest (full height).
 
 What is automatic and what a person decides:
@@ -114,7 +114,7 @@ What is automatic and what a person decides:
 | Where the music is and where the gaps are | Where each song really starts and ends (from the proposed times) |
 | Which reference each stretch resembles, with costs | The title of each stretch, including every `Unknown N` |
 | Key check against the charts | Whether to keep, skip or merge a stretch (false starts, jams) |
-| Repair, fades, levelling, file names | Which recordings and charts count as references |
+| Repair, fades, leveling, file names | Which recordings and charts count as references |
 | Offset and drift between two devices, with a confidence word | Whether to trust a sync result marked medium or low |
 | Cover style, palette and drawing | The words on the cover, and the style or seed if the rotation's choice is not wanted |
 
@@ -122,14 +122,14 @@ What is automatic and what a person decides:
 
 - **Propose, never cut directly.** Rehearsals are full of false starts, half run-throughs and noodling, and a wrong automatic cut costs more to undo than a person spends checking a list. The trade-off is a few minutes of listening per recording; the cuts file keeps the evidence (costs, runner-up, key check) next to each decision.
 - **Chroma and time warping, not audio fingerprints.** A band never plays a song the same way twice, so fingerprinting, which needs the same recording, does not apply; chroma follows the chords whatever the room, the mix or the tempo. The trade-off is that songs with the same chords in the same key look alike, which is why weak or close matches stay `Unknown` and the key check exists.
-- **Blocks with overlap, not whole-file arrays.** Reading, chroma and repair work on pieces, so a one-hour 48 kHz stereo set is analysed in about 1 GB. The repair padding is wider than anything a repair decision looks at, so the result is identical to one pass at any block length (a test checks this); the chroma seams are close to one pass but not identical. The trade-off is more code.
+- **Blocks with overlap, not whole-file arrays.** Reading, chroma and repair work on pieces, so a one-hour 48 kHz stereo set is analyzed in about 1 GB. The repair padding is wider than anything a repair decision looks at, so the result is identical to one pass at any block length (a test checks this); the chroma seams are close to one pass but not identical. The trade-off is more code.
 - **Two-stage sync.** On a log scale a noisier second device hides the start of every attack under its noise floor and shifts the onsets later; on a linear scale a steady noise floor only adds a constant, which correlation ignores, but loud hits dominate. So the log envelope finds each window and the linear curve places it. The trade-off is a second, short correlation per window.
 - **Conservative repair.** Declip rebuilds only runs of 2 samples up to 9 ms; declick only touches a jump that returns to its earlier level, judged against the rougher of the 5 ms before and after, so the start of a snare or cymbal hit is left alone. The trade-off is that some damage stays, and clipped noise (drums) cannot be rebuilt at all, which is why the demo's mixed passage only gains 2.4 dB.
 - **Plain Python where it can be.** The cuts file, chart parser, ID3 writer, cover generator and command line import no third-party packages, so `validate`, `tag` and `covers` work, and 105 of the tests run, without numpy installed. Covers are SVG files that name only generic fonts, so nothing is downloaded or bundled. The trade-off is lazy imports inside the functions that process audio, and cover text sized from estimated character widths rather than measured fonts.
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 194 tests in about 20 seconds. All audio is synthesised inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 193 run and 1 is skipped (it checks the message shown when they are missing); without them, the 105 pure-Python tests run and the other 89 are skipped with the reason.
+`python3 -m unittest discover -s tests -v` runs 194 tests in about 20 seconds. All audio is synthesized inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 193 run and 1 is skipped (it checks the message shown when they are missing); without them, the 105 pure-Python tests run and the other 89 are skipped with the reason.
 
 | Area | Tests | What they check |
 | --- | --- | --- |
@@ -171,12 +171,12 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 
 ## Limits
 
-- **The synthetic set is easy.** Each reference is played by the same simple synthesiser as the rehearsal, so matching costs are far lower than in a real room, and the numbers above are a check of correctness, not a measure of accuracy on real recordings.
+- **The synthetic set is easy.** Each reference is played by the same simple synthesizer as the rehearsal, so matching costs are far lower than in a real room, and the numbers above are a check of correctness, not a measure of accuracy on real recordings.
 - **Songs in the same key.** Chroma matching and the key check both lean on the notes. Two songs with similar chords in the same key are hard to separate: in the demo the key check scores Song D +0.94 and Song A +0.83 on the Song D section.
 - **Tempo changes and segues.** Time warping absorbs tempo differences up to 2x, but two songs played without a gap form one stretch of music. The 20-second `timeline` view can show where one turns into the other, but only as a hint: on the demo it gives the last window, mostly Song D, to Song C (+1.6 against +1.5).
 - **Noisy rooms.** Gaps use a fixed threshold, by default 16 dB below the recording's loud level, so talking, tuning or a drum warm-up between songs can fill a gap, and a much quieter song can be missed. The gap and naming thresholds are options, and their defaults were set on the synthetic demo.
 - **Sync** needs onsets both devices heard. Repetitive music gives ambiguous windows (5 of 9 in the demo), and the clock model is a straight line, so drift that changes during a recording is not followed. `sync` reports the clock relation only: resampling the second recording, or putting it under a video, is left to other tools such as ffmpeg.
-- **Repair** cannot rebuild noise-like material such as cymbals, and leaves runs longer than 9 ms alone. Levelling is gated RMS, not a LUFS meter.
+- **Repair** cannot rebuild noise-like material such as cymbals, and leaves runs longer than 9 ms alone. Leveling is gated RMS, not a LUFS meter.
 - **Formats.** Analysis and export read whatever libsndfile reads (WAV, FLAC, Ogg, AIFF and, with recent versions, MP3). Output is 16-bit WAV; MP3 encoding is not included, though `tag` works on MP3 files made elsewhere. `tag` carries over title, artist, album, track, year, genre and the front cover, and names any other frames it drops.
 - **Covers.** Text is sized from estimated character widths, so it can come out smaller than needed, and the waveform shows loudness only, so a gap shorter than one bar (3.3 s in the demo) is a dip, not a dot. PNG export needs cairosvg or rsvg-convert.
 - **Memory.** The analysis commands peak at about 1 GB for an hour of audio; `export` holds one cut at a time (659 MB measured for a 20-minute 48 kHz stereo cut), and `repair` streams and stays near 200 MB.
@@ -186,7 +186,7 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 - [splitter/match.py](splitter/match.py): subsequence DTW with step weights that keep the diagonal, the `Unknown` rule and the timeline.
 - [splitter/sync.py](splitter/sync.py): two-stage offset and drift estimate with weak-window and outlier rejection.
 - [splitter/repair.py](splitter/repair.py): declip and declick at any sample rate, on mono or multi-channel audio, in blocks that give the same result as one pass.
-- [splitter/export.py](splitter/export.py): cuts-file validation with precise messages, short-clip fades, levelling and atomic WAV writes.
+- [splitter/export.py](splitter/export.py): cuts-file validation with precise messages, short-clip fades, leveling and atomic WAV writes.
 - [splitter/demo.py](splitter/demo.py): the synthetic rehearsal with ground truth and the end-to-end run.
 - [tests/test_id3.py](tests/test_id3.py): the ID3 writer checked against an independent reader.
 
@@ -198,4 +198,4 @@ More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The dependencies are installed from PyPI under their own licences; none are bundled here.
+MIT, see [LICENSE](LICENSE). The dependencies are installed from PyPI under their own licenses; none are bundled here.

@@ -92,18 +92,18 @@ _READ_FRAMES = 1 << 16
 
 @dataclass(frozen=True)
 class Palette:
-    """Colours of one cover.
+    """Colors of one cover.
 
     Attributes:
         name: a short name, shown in the command's output.
-        background: canvas and text-panel colour.
-        colours: four colours for the artwork.
-        ink: text colour; at least 4.5:1 contrast with `background`.
+        background: canvas and text-panel color.
+        colors: four colors for the artwork.
+        ink: text color; at least 4.5:1 contrast with `background`.
     """
 
     name: str
     background: str
-    colours: Tuple[str, str, str, str]
+    colors: Tuple[str, str, str, str]
     ink: str
 
 
@@ -439,19 +439,19 @@ def _tiles(rng: random.Random, palette: Palette, art_height: float) -> Tuple[Lis
     across = rng.choice((4, 5, 8, 10))
     cell = SIZE // across
     rows = -(-int(math.ceil(art_height)) // cell)
-    colours = list(palette.colours) + [palette.background]
+    colors = list(palette.colors) + [palette.background]
     body: List[str] = []
     for row in range(rows):
         for column in range(across):
             x, y = column * cell, row * cell
-            base = rng.choice(colours)
-            fore = rng.choice([colour for colour in colours if colour != base])
+            base = rng.choice(colors)
+            fore = rng.choice([color for color in colors if color != base])
             body.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="{base}"/>')
             kind = rng.choice(("quarter", "quarter", "half", "triangle", "disc"))
             corners = ((x, y), (x + cell, y), (x + cell, y + cell), (x, y + cell))
             turn = rng.randrange(4)
             if kind == "quarter":
-                # Centre on a corner; the arc runs clockwise between the two neighbouring corners.
+                # Center on a corner; the arc runs clockwise between the two neighboring corners.
                 cx, cy = corners[turn]
                 ax, ay = corners[(turn + 1) % 4]
                 bx, by = corners[(turn + 3) % 4]
@@ -483,10 +483,10 @@ def _bands(rng: random.Random, palette: Palette, art_height: float) -> Tuple[Lis
     angle = rng.choice((-30, -18, -8, 0, 8, 18, 30))
     weights = [rng.uniform(0.6, 1.6) for _ in range(count)]
     total = sum(weights)
-    colours = list(palette.colours) + [palette.background]
+    colors = list(palette.colors) + [palette.background]
     # Turned about the middle of the artwork, bands spanning 280 units beyond its
     # top and bottom, and 400 beyond its sides, still cover it at 30 degrees.
-    centre = art_height / 2
+    center = art_height / 2
     first_y, span = -280.0, art_height + 560.0
     defs: List[str] = []
     bands: List[str] = []
@@ -494,26 +494,26 @@ def _bands(rng: random.Random, palette: Palette, art_height: float) -> Tuple[Lis
     previous = None
     for index, weight in enumerate(weights):
         height = weight / total * span
-        first = rng.choice([colour for colour in colours if colour != previous])
-        second = rng.choice([colour for colour in colours if colour != first])
+        first = rng.choice([color for color in colors if color != previous])
+        second = rng.choice([color for color in colors if color != first])
         previous = second
         defs.append(
             f'<linearGradient id="band{index}" x1="0" y1="0" x2="1" y2="0">'
             f'<stop offset="0" stop-color="{first}"/><stop offset="1" stop-color="{second}"/>'
             "</linearGradient>"
         )
-        # One unit of overlap hides hairline seams between neighbouring bands.
+        # One unit of overlap hides hairline seams between neighboring bands.
         bands.append(
             f'<rect x="-400" y="{_n(y)}" width="1800" height="{_n(height + 1)}" fill="url(#band{index})"/>'
         )
         y += height
-    body = [f'<g transform="rotate({angle} 500 {_n(centre)})">'] + bands + ["</g>"]
+    body = [f'<g transform="rotate({angle} 500 {_n(center)})">'] + bands + ["</g>"]
     if rng.random() < 0.6:
         radius = rng.uniform(90, 200)
         cx = rng.uniform(MARGIN + radius, SIZE - MARGIN - radius)
         cy = rng.uniform(80 + radius, max(80 + radius, art_height - 40 - radius))
         body.append(
-            f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(radius)}" fill="{rng.choice(colours)}" '
+            f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(radius)}" fill="{rng.choice(colors)}" '
             'fill-opacity="0.92"/>'
         )
     return defs, body
@@ -528,8 +528,8 @@ def _rings(rng: random.Random, palette: Palette, art_height: float) -> Tuple[Lis
     body: List[str] = []
     while radius * radius < farthest:
         width = rng.uniform(6, 36)
-        colour = rng.choice(palette.colours)
-        attributes = f'fill="none" stroke="{colour}" stroke-width="{_n(width)}"'
+        color = rng.choice(palette.colors)
+        attributes = f'fill="none" stroke="{color}" stroke-width="{_n(width)}"'
         if rng.random() < 0.7:
             attributes += f' stroke-dasharray="{_n(rng.uniform(20, 320))} {_n(rng.uniform(8, 90))}"'
         turn = _n(rng.uniform(0, 360))
@@ -545,7 +545,7 @@ def _type(rng: random.Random, palette: Palette, text: CoverText) -> Tuple[List[s
     """The title set large at the bottom, rows of outlined text above it, artist and date on top."""
     width = SIZE - 2 * MARGIN
     family = rng.choice(("sans-serif", "serif"))
-    accent = rng.choice(palette.colours)
+    accent = rng.choice(palette.colors)
     body: List[str] = []
     top_y = 110.0
     if text.artist:
@@ -579,7 +579,7 @@ def _type(rng: random.Random, palette: Palette, text: CoverText) -> Tuple[List[s
                 row_text,
                 pattern_size,
                 "none",
-                extra=f' stroke="{rng.choice(palette.colours)}" stroke-width="1.6" stroke-opacity="0.75"',
+                extra=f' stroke="{rng.choice(palette.colors)}" stroke-width="1.6" stroke-opacity="0.75"',
             )
         )
         y += 84
@@ -606,28 +606,28 @@ def bar_heights(levels: Sequence[float], range_db: float = RANGE_DB) -> List[flo
 def _waveform(
     rng: random.Random, palette: Palette, art_height: float, heights: Sequence[float]
 ) -> Tuple[List[str], List[str]]:
-    """Mirrored bars along a centre line, one per slice of the recording."""
+    """Mirrored bars along a center line, one per slice of the recording."""
     first = rng.randrange(4)
     second = (first + 1 + rng.randrange(3)) % 4
     defs = [
         f'<linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="{MARGIN}" y1="0" '
-        f'x2="{SIZE - MARGIN}" y2="0"><stop offset="0" stop-color="{palette.colours[first]}"/>'
-        f'<stop offset="1" stop-color="{palette.colours[second]}"/></linearGradient>'
+        f'x2="{SIZE - MARGIN}" y2="0"><stop offset="0" stop-color="{palette.colors[first]}"/>'
+        f'<stop offset="1" stop-color="{palette.colors[second]}"/></linearGradient>'
     ]
     top, bottom = 70.0, art_height - 50.0
-    centre = (top + bottom) / 2
+    center = (top + bottom) / 2
     tallest = bottom - top
     step = (SIZE - 2 * MARGIN) / len(heights)
     bar = step * rng.choice((0.5, 0.62, 0.74))
     body = [
-        f'<rect x="{MARGIN}" y="{_n(centre - 1)}" width="{SIZE - 2 * MARGIN}" height="2" '
-        f'fill="{palette.colours[first]}" fill-opacity="0.5"/>'
+        f'<rect x="{MARGIN}" y="{_n(center - 1)}" width="{SIZE - 2 * MARGIN}" height="2" '
+        f'fill="{palette.colors[first]}" fill-opacity="0.5"/>'
     ]
     for index, height in enumerate(heights):
         drawn = bar + height * (tallest - bar)
         x = MARGIN + index * step + (step - bar) / 2
         body.append(
-            f'<rect class="bar" x="{_n(x)}" y="{_n(centre - drawn / 2)}" width="{_n(bar)}" '
+            f'<rect class="bar" x="{_n(x)}" y="{_n(center - drawn / 2)}" width="{_n(bar)}" '
             f'height="{_n(drawn)}" rx="{_n(bar / 2)}" fill="url(#wave)"/>'
         )
     return defs, body
@@ -665,7 +665,7 @@ def render(style: str, text: CoverText, seed: int, envelope: Optional[Envelope] 
     if style == "type":
         defs, body = _type(rng, palette, text)
     else:
-        caption, panel = _caption(text, palette, rng.choice(palette.colours))
+        caption, panel = _caption(text, palette, rng.choice(palette.colors))
         art_height = SIZE - panel
         if style == "tiles":
             defs, body = _tiles(rng, palette, art_height)

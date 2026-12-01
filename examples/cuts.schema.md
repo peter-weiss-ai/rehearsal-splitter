@@ -17,10 +17,10 @@ such as `"strat"` is caught instead of silently ignored.
 | `note` | string | no | | Free text for the people reviewing the file. |
 | `fade_in` | number, 0 to 30 | no | 0.3 | Seconds of linear fade-in at the start of each song. |
 | `fade_out` | number, 0 to 30 | no | 1.5 | Seconds of linear fade-out at the end of each song. |
-| `target_rms_db` | number, -60 to 0 | no | -20 | Loudness each song is levelled to: gated RMS in dBFS (0.4 s blocks, ignoring blocks below -70 dBFS and blocks 20 dB below the average). |
-| `peak_db` | number, -30 to 0 | no | -1 | Highest peak allowed after levelling, in dBFS. When the target would push a peak past this, the gain is held back. |
-| `max_gain_db` | number, 0 to 40 | no | 12 | Most gain levelling may add, so a near-silent cut is not blown up into noise. |
-| `repair` | true or false | no | true | Rebuild clipped peaks and remove clicks before levelling. |
+| `target_rms_db` | number, -60 to 0 | no | -20 | Loudness each song is leveled to: gated RMS in dBFS (0.4 s blocks, ignoring blocks below -70 dBFS and blocks 20 dB below the average). |
+| `peak_db` | number, -30 to 0 | no | -1 | Highest peak allowed after leveling, in dBFS. When the target would push a peak past this, the gain is held back. |
+| `max_gain_db` | number, 0 to 40 | no | 12 | Most gain leveling may add, so a near-silent cut is not blown up into noise. |
+| `repair` | true or false | no | true | Rebuild clipped peaks and remove clicks before leveling. |
 
 ## Cut objects
 

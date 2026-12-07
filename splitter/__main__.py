@@ -429,7 +429,8 @@ def _cmd_export(args: argparse.Namespace) -> int:
     from . import export
 
     cutlist = export.load_cuts(args.cuts)
-    for song in export.export(cutlist, args.out, only):
+    songs = export.export(cutlist, args.out, only)
+    for song in songs:
         extras = []
         if song.clipped_runs or song.clicks:
             extras.append(
@@ -443,6 +444,13 @@ def _cmd_export(args: argparse.Namespace) -> int:
             f"  {shown(os.path.basename(song.path)):<32} {song.duration:7.1f} s  gain {song.gain_db:+5.1f} dB"
             + (f"  ({'; '.join(extras)})" if extras else "")
         )
+    if songs and songs[0].joined_start is not None:
+        print(f"  {export.JOINED_NAME}: every song above, {export.JOINED_GAP_SECONDS:g} s apart. Song starts:")
+        for song in songs:
+            at = int(song.joined_start)
+            print(f"    {at // 3600}:{at % 3600 // 60:02d}:{at % 60:02d}  {shown(song.cut.title)}")
+    elif cutlist.joined:
+        print(f"  {export.JOINED_NAME} not written: it needs every song, and --only picks some")
     return 0
 
 

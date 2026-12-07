@@ -12,6 +12,7 @@ without them.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import os
@@ -35,6 +36,7 @@ DEFAULTS: Dict[str, Any] = {
     "peak_db": -1.0,
     "max_gain_db": 12.0,
     "repair": True,
+    "joined": False,
 }
 """Settings a cuts file may override."""
 
@@ -51,6 +53,10 @@ CUT_KEYS = ("title", "start", "end", "skip", "note")
 MAX_TITLE_LENGTH = 200
 MAX_TIME_SECONDS = 7 * 24 * 3600
 """Latest start or end a cuts file may give (a week): anything larger is a typo."""
+JOINED_NAME = "00 All songs.wav"
+"""File that `"joined": true` adds: every exported song in playing order. '00' sorts it before the songs."""
+JOINED_GAP_SECONDS = 2.0
+"""Silence between two songs in the joined file."""
 MAX_NAME_CHARACTERS = 120
 MAX_NAME_BYTES = 200
 """Longest title part of an exported file name, in characters and in bytes of UTF-8.
@@ -104,6 +110,7 @@ class CutList:
         peak_db: highest peak allowed after leveling (dBFS).
         max_gain_db: most gain leveling may add.
         repair: whether to declip and declick before leveling.
+        joined: whether to also write every song back to back in one file.
     """
 
     source: str
@@ -115,6 +122,7 @@ class CutList:
     peak_db: float = DEFAULTS["peak_db"]
     max_gain_db: float = DEFAULTS["max_gain_db"]
     repair: bool = DEFAULTS["repair"]
+    joined: bool = DEFAULTS["joined"]
 
 
 @dataclass(frozen=True)
@@ -130,6 +138,8 @@ class ExportedSong:
         clipped_runs: clipped passages rebuilt by the repair.
         clicks: clicks removed by the repair.
         end_clamped: True when the cut's end was past the end of the recording.
+        joined_start: where the song starts in the joined file, in seconds, or
+            None when no joined file was written.
     """
 
     path: str
@@ -140,6 +150,7 @@ class ExportedSong:
     clipped_runs: int
     clicks: int
     end_clamped: bool
+    joined_start: Optional[float] = None
 
 
 def _is_number(value: Any) -> bool:
@@ -197,10 +208,11 @@ def parse_cuts(data: Any, base_dir: PathLike = ".", name: str = "cuts file") -> 
             if not _is_number(value) or not low <= value <= high:
                 raise CutsError(f'{name}: "{key}" must be a number from {low:g} to {high:g}')
             settings[key] = float(value)
-    if "repair" in data:
-        if not isinstance(data["repair"], bool):
-            raise CutsError(f'{name}: "repair" must be true or false')
-        settings["repair"] = data["repair"]
+    for key in ("repair", "joined"):
+        if key in data:
+            if not isinstance(data[key], bool):
+                raise CutsError(f'{name}: "{key}" must be true or false')
+            settings[key] = data[key]
     if "note" in data and not isinstance(data["note"], str):
         raise CutsError(f'{name}: "note" must be text')
 
@@ -562,6 +574,12 @@ def export(
     leveled and written as 16-bit PCM. Only one cut is in memory at a time,
     as 32-bit floats, and the steps work on it in place.
 
+    With "joined": true, each song is also appended to `JOINED_NAME` as it is
+    written, `JOINED_GAP_SECONDS` of silence apart: the recording as it would
+    sound with the cuts applied, for listening straight through. It is only
+    written when every song is exported (not with `only`), and it appears
+    only once complete, so a failed export never leaves half of one.
+
     Args:
         cutlist: a validated cuts file (see `load_cuts`).
         out_dir: folder for the WAV files; created if needed.
@@ -575,8 +593,6 @@ def export(
             created, or a file to write would replace the source recording.
     """
     import soundfile
-
-    from .repair import repair
 
     folder = os.fspath(out_dir)
     if os.path.exists(folder) and not os.path.isdir(folder):
@@ -599,10 +615,39 @@ def export(
         path = os.path.join(folder, output_name(cut))
         if os.path.exists(path) and os.path.samefile(path, cutlist.source):
             raise SplitterError(f"exporting cut {cut.number} would overwrite the source recording {path}")
+    joined_path = os.path.join(folder, JOINED_NAME) if cutlist.joined and wanted is None else None
+    if joined_path and os.path.exists(joined_path) and os.path.samefile(joined_path, cutlist.source):
+        raise SplitterError(f"writing {JOINED_NAME} would overwrite the source recording {joined_path}")
     try:
         os.makedirs(folder, exist_ok=True)
     except OSError as exc:
         raise SplitterError(f"cannot create the folder {folder}: {exc.strerror or _describe(exc)}") from None
+    with contextlib.ExitStack() as stack:
+        joined = None
+        if joined_path:
+            joined = stack.enter_context(wave.open(stack.enter_context(atomic_open(joined_path, "wb")), "wb"))
+            joined.setnchannels(soundfile.info(cutlist.source).channels)
+            joined.setsampwidth(2)
+            joined.setframerate(sr)
+        return _export_cuts(cutlist, folder, wanted, sr, frames, joined)
+
+
+def _export_cuts(
+    cutlist: CutList,
+    folder: str,
+    wanted: Optional[set],
+    sr: int,
+    frames: int,
+    joined: Optional["wave.Wave_write"],
+) -> List[ExportedSong]:
+    """The loop of `export`: read, repair, fade, level and write each cut, and append it to `joined` if given."""
+    import numpy as np
+    import soundfile
+
+    from .repair import repair
+
+    duration = frames / sr
+    joined_frames = 0
     written: List[ExportedSong] = []
     for cut in cutlist.cuts:
         if wanted is not None and cut.number not in wanted:
@@ -641,6 +686,16 @@ def export(
             audio *= audio.dtype.type(10.0 ** (gain / 20.0))
         path = os.path.join(folder, output_name(cut))
         write_wav(path, audio, sr)
+        joined_start = None
+        if joined is not None:
+            if joined_frames:
+                gap = int(round(JOINED_GAP_SECONDS * sr))
+                joined.writeframes(bytes(2 * gap * joined.getnchannels()))
+                joined_frames += gap
+            joined_start = joined_frames / sr
+            for start, end in _chunks(audio.shape[0]):
+                joined.writeframes(pcm16_bytes(np.ascontiguousarray(audio[start:end])))
+            joined_frames += audio.shape[0]
         written.append(
             ExportedSong(
                 path=path,
@@ -651,6 +706,7 @@ def export(
                 clipped_runs=clipped_runs,
                 clicks=clicks,
                 end_clamped=clamped,
+                joined_start=joined_start,
             )
         )
     return written

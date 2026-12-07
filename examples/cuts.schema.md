@@ -21,6 +21,7 @@ such as `"strat"` is caught instead of silently ignored.
 | `peak_db` | number, -30 to 0 | no | -1 | Highest peak allowed after leveling, in dBFS. When the target would push a peak past this, the gain is held back. |
 | `max_gain_db` | number, 0 to 40 | no | 12 | Most gain leveling may add, so a near-silent cut is not blown up into noise. |
 | `repair` | true or false | no | true | Rebuild clipped peaks and remove clicks before leveling. |
+| `joined` | true or false | no | false | Also write `00 All songs.wav`: every exported song in playing order, exactly as in its own file, 2 s of silence apart, so the rehearsal can be heard straight through without the talk between songs. `export` prints where each song starts in it. Not written with `--only`, and it appears only when the whole export succeeds. |
 
 ## Cut objects
 

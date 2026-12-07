@@ -1,9 +1,12 @@
 """Tests for splitter.export: cutting, fades, leveling and WAV output."""
+import contextlib
+import io
 import json
 import os
 import tempfile
 import unittest
 import wave
+from unittest import mock
 
 from support import MISSING, needs_audio, tone
 
@@ -118,6 +121,62 @@ class ExportTest(unittest.TestCase):
         cutlist = self._cuts([{"title": "A", "start": 0.0, "end": 1.0}], source="songs/01 A.wav")
         with self.assertRaisesRegex(SplitterError, "would overwrite the source recording"):
             export.export(cutlist, self.out)
+
+    def test_joined_file_holds_every_song_two_seconds_apart(self):
+        cuts = [
+            {"title": "First", "start": 0.0, "end": 4.0},
+            {"title": "Skipped", "start": 4.0, "end": 5.0, "skip": True},
+            {"title": "Second", "start": 5.0, "end": 6.5},
+            {"title": "Last", "start": 8.0, "end": None},
+        ]
+        written = export.export(self._cuts(cuts, joined=True), self.out)
+        self.assertEqual(sorted(os.listdir(self.out))[0], export.JOINED_NAME)
+        joined, rate = _read_wav(os.path.join(self.out, export.JOINED_NAME))
+        self.assertEqual((rate, joined.shape[1]), (SR, 2))
+        gap = int(export.JOINED_GAP_SECONDS * SR)
+        self.assertEqual([song.joined_start for song in written], [0.0, (4 * SR + gap) / SR, (5.5 * SR + 2 * gap) / SR])
+        for song in written:
+            data, _ = _read_wav(song.path)
+            first = int(round(song.joined_start * SR))
+            np.testing.assert_array_equal(joined[first : first + data.shape[0]], data)  # the same samples as the song
+        self.assertEqual(joined.shape[0], 9.5 * SR + 2 * gap)
+        self.assertEqual(float(np.abs(joined[4 * SR : 4 * SR + gap]).max()), 0.0)  # silence between songs
+
+    def test_joined_file_needs_every_song_and_a_whole_export(self):
+        cutlist = self._cuts(
+            [{"title": "A", "start": 0.0, "end": 3.0}, {"title": "B", "start": 3.0, "end": 6.0}], joined=True
+        )
+        written = export.export(cutlist, self.out, only=[2])
+        self.assertIsNone(written[0].joined_start)
+        self.assertNotIn(export.JOINED_NAME, os.listdir(self.out))
+        real = export.write_wav
+
+        def fail_on_b(path, *args):
+            if path.endswith("02 B.wav"):
+                raise OSError("disk full")
+            return real(path, *args)
+
+        with mock.patch.object(export, "write_wav", fail_on_b), self.assertRaisesRegex(OSError, "disk full"):
+            export.export(cutlist, self.out)
+        self.assertEqual(sorted(os.listdir(self.out)), ["01 A.wav", "02 B.wav"], "no half-written joined file")
+        self.assertIsNone(export.export(self._cuts([{"title": "A", "start": 0.0, "end": 1.0}]), self.out)[0].joined_start)
+
+    def test_export_command_prints_where_each_song_starts(self):
+        from splitter.__main__ import main
+
+        path = os.path.join(self.folder.name, "joined.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"source": "take.wav", "joined": True, "cuts": [
+                {"title": "First", "start": 0.0, "end": 4.0}, {"title": "Second", "start": 5.0, "end": 6.5}]}, handle)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["export", path, "--out", self.out]), 0)
+        self.assertIn("00 All songs.wav: every song above, 2 s apart. Song starts:\n    0:00:00  First\n    0:00:06  Second",
+                      out.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["export", path, "--out", self.out, "--only", "2"]), 0)
+        self.assertIn("00 All songs.wav not written: it needs every song, and --only picks some", out.getvalue())
 
     def test_output_files_get_normal_permissions(self):
         written = export.export(self._cuts([{"title": "A", "start": 0.0, "end": 1.0}]), self.out)

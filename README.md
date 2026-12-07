@@ -19,7 +19,7 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 - Finds the stretches of music in a recording, and the quiet gaps between them, from loudness alone, and proposes the quietest moment of each gap as a cut point.
 - Proposes a name for each stretch by aligning its chroma (energy in each of the 12 pitch classes over time) with reference recordings of known songs, allowing the tempo to differ by up to a factor of two. A weak or close match is labeled `Unknown 1`, `Unknown 2`, ... instead of a guess.
 - Cross-checks each name with a key check that needs no reference recording: it correlates how much of each of the 12 pitch classes the section holds with a profile built from each song's simple chord chart.
-- Writes the proposal as a cuts file (JSON) for a person to check and edit. `export` then cuts exactly what the file says: it rebuilds clipped peaks, removes clicks, fades, levels, and writes one 16-bit WAV file per song.
+- Writes the proposal as a cuts file (JSON) for a person to check and edit. `export` then cuts exactly what the file says: it rebuilds clipped peaks, removes clicks, fades, levels, and writes one 16-bit WAV file per song, plus, if asked, one file of every song back to back for listening straight through.
 - Lines up two recordings of the same performance made by different devices: it estimates the offset (where the second starts on the first one's clock) and the clock drift (how far one device's clock gains on the other's), with a report of how many 30-second windows agreed.
 - Finishes a set for a music library: tags MP3 files with a small pure-Python ID3 writer that leaves the audio bytes untouched, and draws a square SVG cover in one of five generative styles, one of them a waveform of the recording's own loudness.
 
@@ -129,7 +129,7 @@ What is automatic and what a person decides:
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 194 tests in about 20 seconds. All audio is synthesized inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 193 run and 1 is skipped (it checks the message shown when they are missing); without them, the 105 pure-Python tests run and the other 89 are skipped with the reason.
+`python3 -m unittest discover -s tests -v` runs 197 tests in about 20 seconds. All audio is synthesized inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 196 run and 1 is skipped (it checks the message shown when they are missing); without them, the 105 pure-Python tests run and the other 92 are skipped with the reason.
 
 | Area | Tests | What they check |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ What is automatic and what a person decides:
 | keycheck | 12 | G major and D minor are told apart; chart errors name the line; a section under 4 s or a silent one gets a message, and `propose` carries on |
 | sync | 8 | A known offset is recovered within 5 ms and a drift of +/-50 ppm within 10 ppm; 30 s of unrelated sound is rejected as weak without spoiling the fit; an outlier window is detected; unrelated recordings raise an error |
 | id3 | 20 | Round trip through an independent minimal ID3 reader written in the test; retagging leaves the audio bytes identical and keeps the fields it is not given; version 2.3 and 2.4 tags are read, and frames that cannot be carried over are named; WAV and FLAC files are refused |
-| export and cuts | 32 | Expected files and durations from a stereo 44.1 kHz source; fades on clips of 1 to 1000 samples; the peak ceiling; an exact 16-bit round trip; each validation rule and its message, including hostile numbers and deeply nested JSON; safe file names for long titles in any script; unreadable or overwritten sources and bad output folders |
+| export and cuts | 35 | Expected files and durations from a stereo 44.1 kHz source; the joined file's samples, gaps and song starts; fades on clips of 1 to 1000 samples; the peak ceiling; an exact 16-bit round trip; each validation rule and its message, including hostile numbers and deeply nested JSON; safe file names for long titles in any script; unreadable or overwritten sources and bad output folders |
 | covers | 40 | Valid XML for titles with markup characters, control characters and lone surrogates; only generic fonts and no outside references; the same seed gives the same SVG, also in a new process; in 400 random covers the rotation never repeats a style and any five in a row use all five; quiet, loud and silent thirds of a WAV file give the expected bar heights; no socket is opened; PNG through stand-ins for both rasterizers |
 | features, cli, demo, tools | 49 | A content-hashed cache that also changes with the library version and replaces a damaged entry; block-wise chroma and the piecewise loader against one pass; time, range and number parsing; error messages instead of tracebacks; eight commands run on the demo files; the demo end to end; the demo images up to date with the demo's numbers; the memory tool; the read-only token of the CI workflow |
 

@@ -31,6 +31,8 @@ class ParseCutsTest(unittest.TestCase):
         self.assertEqual(cutlist.fade_in, export.DEFAULTS["fade_in"])
         self.assertEqual(cutlist.fade_out, 0.5)
         self.assertFalse(cutlist.repair)
+        self.assertFalse(cutlist.joined)
+        self.assertTrue(export.parse_cuts(_cuts(joined=True)).joined)
         self.assertEqual(cutlist.source, os.path.normpath("/music/take.wav"))
 
     def test_titles_are_tidied(self):
@@ -57,6 +59,7 @@ class ParseCutsTest(unittest.TestCase):
             (_cuts(fade_in=-1), '"fade_in" must be a number from 0 to 30'),
             (_cuts(peak_db=3), '"peak_db" must be a number from -30 to 0'),
             (_cuts(repair="no"), '"repair" must be true or false'),
+            (_cuts(joined=1), '"joined" must be true or false'),
             (
                 _cuts(cuts=[{"title": "A", "start": 0, "end": 10}, {"title": "B", "start": 8, "end": 20}]),
                 "cut 2 ('B'): starts at 8 s, before the previous cut ends at 10 s",

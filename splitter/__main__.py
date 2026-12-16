@@ -484,6 +484,86 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
+def _band_table(args: argparse.Namespace):
+    """Measure the recording of the `tone` command, and the --like one if given."""
+    from . import tone
+
+    start, end = parse_range(args.section) if args.section else (0.0, None)
+    own = tone.band_levels(args.audio, start, end)
+    if not args.like:
+        return own, None
+    if args.like_section:
+        start, end = parse_range(args.like_section)
+    return own, tone.band_levels(args.like, start, end)
+
+
+def _cmd_tone(args: argparse.Namespace) -> int:
+    if args.like is None:
+        for option, given in (("--like-section", args.like_section), ("--curve", args.curve)):
+            if given:
+                raise SplitterError(f"{option} needs --like, the recording to compare with")
+    if args.curve:
+        check_output_file(args.curve, [args.audio, args.like], "curve file")
+        if not args.curve.lower().endswith(".json"):
+            raise SplitterError(f"{args.curve}: a curve file is JSON; give a file name ending in .json")
+        if os.path.exists(args.curve) and not args.force:
+            raise SplitterError(f"{args.curve} exists; it may hold someone's edits. Use --force to replace it")
+    from . import export, tone
+
+    own, like = _band_table(args)
+    name = shown(os.path.basename(args.audio))
+    if like is None:
+        print(f"{name}: level of each third-octave band, relative to its level around 1 kHz")
+        print("      Hz   level")
+        for hz, level in own:
+            print(f"  {hz:6.0f}  {level:+6.1f}")
+        return 0
+    curve = tone.match_curve(own, like, args.strength, args.max_cut, args.max_boost)
+    wanted, gains = dict(like), dict(curve)
+    print(
+        f"{name} against {shown(os.path.basename(args.like))}: level of each third-octave band, "
+        "relative to each recording's level around 1 kHz"
+    )
+    print("      Hz    this    like    diff  proposed EQ")
+    for hz, level in own:
+        if hz in gains:
+            print(
+                f"  {hz:6.0f}  {level:+6.1f}  {wanted[hz]:+6.1f}  {level - wanted[hz]:+6.1f}"
+                f"  {gains[hz]:+6.1f} dB"
+            )
+    if args.curve:
+        note = (
+            f"Proposed from {os.path.basename(args.audio)} against {os.path.basename(args.like)}, "
+            f"strength {args.strength:g}. Check it by ear before using it."
+        )
+        export.write_json(args.curve, tone.curve_document(curve, note))
+        print(f"wrote {args.curve}: {plural(len(curve), 'point')}. Check and edit it, then run:")
+        print(f"  python3 -m splitter eq {args.audio} OUTPUT.wav --curve {args.curve}")
+    return 0
+
+
+def _cmd_eq(args: argparse.Namespace) -> int:
+    check_output_file(args.output, [args.input, args.curve], "WAV file")
+    from . import tone
+
+    points = tone.load_curve(args.curve)
+    result = tone.clean_file(args.input, args.output, points, args.gain, args.ceiling)
+    how = "given" if args.gain is not None else "to keep the input's level"
+    if result.limited_share:
+        limiter = (
+            f"the limiter turned down {100.0 * result.limited_share:.2f}% of the samples, "
+            f"by up to {result.max_reduction_db:.1f} dB"
+        )
+    else:
+        limiter = "the limiter had nothing to do"
+    peak = "silent" if result.peak_db is None else f"peak {result.peak_db:+.1f} dBFS"
+    print(
+        f"wrote {args.output}: same length and timing as the input, gain {result.gain_db:+.1f} dB "
+        f"({how}), {peak}; {limiter}"
+    )
+    return 0
+
+
 def _cmd_repair(args: argparse.Namespace) -> int:
     check_output_file(args.output, [args.input], "WAV file")
     from . import repair
@@ -732,6 +812,71 @@ def build_parser() -> argparse.ArgumentParser:
     repair.add_argument("input", help="audio file to repair")
     repair.add_argument("output", help="WAV file to write (16-bit)")
     repair.set_defaults(func=_cmd_repair)
+
+    from .tone import CEILING_DB, MAX_BOOST_DB, MAX_CUT_DB, MAX_GAIN_DB, STRENGTH
+
+    tone = commands.add_parser(
+        "tone",
+        help="measure a recording's tone, or propose an EQ curve toward another recording",
+        description=(
+            "Print the level of each third-octave band of a recording. With --like, print the "
+            "same for a second recording of the same music (for example the mixing desk's), "
+            "the difference, and an EQ curve that would close part of it; --curve writes that "
+            "curve to a file for a person to check, and `eq` applies it."
+        ),
+    )
+    tone.add_argument("audio", help="the recording")
+    tone.add_argument(
+        "--section", metavar="START-END", help="part to measure, for example 1:05-2:30 (default: all)"
+    )
+    tone.add_argument("--like", metavar="FILE", help="recording whose tone is the target")
+    tone.add_argument(
+        "--like-section",
+        metavar="START-END",
+        help="the same music in the --like recording (default: the same times as --section)",
+    )
+    tone.add_argument("--curve", metavar="FILE", help="write the proposed curve (ending in .json)")
+    tone.add_argument(
+        "--force", action="store_true", help="replace an existing curve file (never an input file)"
+    )
+    tone.add_argument(
+        "--strength",
+        type=_number,
+        default=STRENGTH,
+        help=f"share of the difference to remove, 0 to 1 (default {STRENGTH:g})",
+    )
+    tone.add_argument(
+        "--max-cut", type=_not_negative, default=MAX_CUT_DB, metavar="DB",
+        help=f"largest cut (default {MAX_CUT_DB:g}; at most {MAX_GAIN_DB:g})",
+    )
+    tone.add_argument(
+        "--max-boost", type=_not_negative, default=MAX_BOOST_DB, metavar="DB",
+        help=f"largest boost (default {MAX_BOOST_DB:g}; at most {MAX_GAIN_DB:g})",
+    )
+    tone.set_defaults(func=_cmd_tone)
+
+    eq = commands.add_parser(
+        "eq",
+        help="apply an EQ curve to a whole file without shifting it in time",
+        description=(
+            "Apply the EQ curve in a curve file to an audio file and write a 16-bit WAV file "
+            "with the same length and timing, so it can replace the sound of the same video. "
+            "The filter is linear-phase. Afterwards the level is restored and a look-ahead "
+            "limiter holds the peaks under the ceiling."
+        ),
+    )
+    eq.add_argument("input", help="audio file to change")
+    eq.add_argument("output", help="WAV file to write (16-bit)")
+    eq.add_argument("--curve", required=True, metavar="FILE", help="curve file, as written by `tone --curve`")
+    eq.add_argument(
+        "--gain", type=_number, metavar="DB",
+        help="gain after the EQ (default: whatever keeps the input's overall level)",
+    )
+    eq.add_argument(
+        "--ceiling", type=_number, default=CEILING_DB, metavar="DBFS",
+        help=f"highest peak allowed (default {CEILING_DB:g})",
+    )
+    eq.set_defaults(func=_cmd_eq)
 
     tag = commands.add_parser(
         "tag",

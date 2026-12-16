@@ -21,6 +21,7 @@ A Python tool that helps cut a long rehearsal or live recording into songs: it p
 - Cross-checks each name with a key check that needs no reference recording: it correlates how much of each of the 12 pitch classes the section holds with a profile built from each song's simple chord chart.
 - Writes the proposal as a cuts file (JSON) for a person to check and edit. `export` then cuts exactly what the file says: it rebuilds clipped peaks, removes clicks, fades, levels, and writes one 16-bit WAV file per song, plus, if asked, one file of every song back to back for listening straight through.
 - Lines up two recordings of the same performance made by different devices: it estimates the offset (where the second starts on the first one's clock) and the clock drift (how far one device's clock gains on the other's), with a report of how many 30-second windows agreed.
+- Makes a room recording sound more like a better one of the same music: `tone` measures both in third-octave bands and proposes an EQ curve that closes part of the difference, for a person to check; `eq` applies a curve without shifting the audio in time, so the result still fits the video it came from, then restores the level and holds the peaks under a ceiling.
 - Finishes a set for a music library: tags MP3 files with a small pure-Python ID3 writer that leaves the audio bytes untouched, and draws a square SVG cover in one of five generative styles, one of them a waveform of the recording's own loudness.
 
 ## Quick start
@@ -93,6 +94,10 @@ flowchart LR
     PERSON --> EXPORT["export: repair, fade,<br/>level, write WAV"]
     REC --> SYNC["sync: offset and drift"]
     SECOND["Second recording"] --> SYNC
+    REC --> TONE["tone: band levels,<br/>proposed EQ curve"]
+    SECOND --> TONE
+    TONE --> EAR{"A person checks<br/>the curve by ear"}
+    EAR --> EQ["eq: linear-phase EQ,<br/>level, limiter"]
     REC --> COVER["covers: SVG cover,<br/>waveform from loudness"]
     LOG["Covers log"] <--> COVER
 ```
@@ -106,6 +111,7 @@ The method in plain words:
 5. **Export.** Each cut is read at its own sample rate and channel count, declipped (a cubic spline through the good samples on either side of each clipped run) and declicked ten seconds at a time, then faded, leveled to a gated RMS target with a peak ceiling, and written as 16-bit WAV through a temporary file and a rename.
 6. **Sync.** Both recordings become onset envelopes. Thirty-second windows of the second are found in the first by normalized cross-correlation, first on a log-scale envelope (robust), then refined on a linear-power onset curve with 1 ms resolution. Ambiguous windows are rejected, a robust line is fitted, and windows far from it are reported as outliers.
 7. **Covers.** The style is the one given, or the next in the rotation: never the last style used, otherwise the one unused for longest. A seed picks the palette and every shape, so a cover can be drawn again exactly. For the waveform, the recording is cut into 90 equal slices, and each bar's height is the slice's level in decibels, from 40 dB below the loudest slice (a dot) to the loudest (full height).
+8. **Tone.** A recording's power spectrum is averaged over half-overlapping segments of 16,384 samples and summed into third-octave bands from 31 Hz to 16 kHz, each relative to the level around 1 kHz, so loudness drops out. The proposed curve takes away 0.65 of the difference between two recordings, smoothed over neighboring bands, with at most 9 dB of cut and 4.5 dB of boost, no cut from 1 to 4 kHz (the range that carries voices) and half as much from 10 kHz up (mostly hiss in a room recording). `eq` turns a curve into a symmetric FIR filter 0.17 seconds long, which delays every frequency equally, and removes that delay. A limiter then looks 20 ms ahead and turns down only the moments that would pass the ceiling.
 
 What is automatic and what a person decides:
 
@@ -116,6 +122,7 @@ What is automatic and what a person decides:
 | Key check against the charts | Whether to keep, skip or merge a stretch (false starts, jams) |
 | Repair, fades, leveling, file names | Which recordings and charts count as references |
 | Offset and drift between two devices, with a confidence word | Whether to trust a sync result marked medium or low |
+| Band levels of two recordings and a cautious EQ curve between them | Whether the curve sounds right, and any change to it before it is applied |
 | Cover style, palette and drawing | The words on the cover, and the style or seed if the rotation's choice is not wanted |
 
 ## Design decisions
@@ -125,11 +132,12 @@ What is automatic and what a person decides:
 - **Blocks with overlap, not whole-file arrays.** Reading, chroma and repair work on pieces, so a one-hour 48 kHz stereo set is analyzed in about 1 GB. The repair padding is wider than anything a repair decision looks at, so the result is identical to one pass at any block length (a test checks this); the chroma seams are close to one pass but not identical. The trade-off is more code.
 - **Two-stage sync.** On a log scale a noisier second device hides the start of every attack under its noise floor and shifts the onsets later; on a linear scale a steady noise floor only adds a constant, which correlation ignores, but loud hits dominate. So the log envelope finds each window and the linear curve places it. The trade-off is a second, short correlation per window.
 - **Conservative repair.** Declip rebuilds only runs of 2 samples up to 9 ms; declick only touches a jump that returns to its earlier level, judged against the rougher of the 5 ms before and after, so the start of a snare or cymbal hit is left alone. The trade-off is that some damage stays, and clipped noise (drums) cannot be rebuilt at all, which is why the demo's mixed passage only gains 2.4 dB.
-- **Plain Python where it can be.** The cuts file, chart parser, ID3 writer, cover generator and command line import no third-party packages, so `validate`, `tag` and `covers` work, and 105 of the tests run, without numpy installed. Covers are SVG files that name only generic fonts, so nothing is downloaded or bundled. The trade-off is lazy imports inside the functions that process audio, and cover text sized from estimated character widths rather than measured fonts.
+- **An EQ that cannot move the audio.** A room recording usually belongs to a video, so its sound must stay where it is. An ordinary EQ delays some frequencies more than others; a symmetric filter delays all of them by the same known amount, which is taken off again, and a test checks that a click stays on its sample. The trade-off is a faint, equal ripple before and after sharp sounds, and a slower filter. The proposed curve stops well short of a full match on purpose: the two microphones heard different things, and forcing one onto the other sounds worse than leaving some of the room in.
+- **Plain Python where it can be.** The cuts file, chart parser, ID3 writer, cover generator and command line import no third-party packages, so `validate`, `tag` and `covers` work, and 115 of the tests run, without numpy installed. Covers are SVG files that name only generic fonts, so nothing is downloaded or bundled. The trade-off is lazy imports inside the functions that process audio, and cover text sized from estimated character widths rather than measured fonts.
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 197 tests in about 20 seconds. All audio is synthesized inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 196 run and 1 is skipped (it checks the message shown when they are missing); without them, the 105 pure-Python tests run and the other 92 are skipped with the reason.
+`python3 -m unittest discover -s tests -v` runs 221 tests in about 20 seconds. All audio is synthesized inside the tests with fixed seeds, and nothing touches the network. With the audio packages installed, 220 run and 1 is skipped (it checks the message shown when they are missing); without them, the 115 pure-Python tests run and the other 106 are skipped with the reason.
 
 | Area | Tests | What they check |
 | --- | --- | --- |
@@ -138,6 +146,7 @@ What is automatic and what a person decides:
 | match | 8 | A song is located inside a longer take within 2 s at 0.9, 1.0 and 1.1 times its tempo; the right reference ranks first; a single take gives finite scores; an unrelated progression stays `Unknown` |
 | keycheck | 12 | G major and D minor are told apart; chart errors name the line; a section under 4 s or a silent one gets a message, and `propose` carries on |
 | sync | 8 | A known offset is recovered within 5 ms and a drift of +/-50 ppm within 10 ppm; 30 s of unrelated sound is rejected as weak without spoiling the fit; an outlier window is detected; unrelated recordings raise an error |
+| tone | 24 | White noise measures 1 dB more per band, as it should; level and channel count do not change a measurement; a copy colored by a known filter (up to 9 dB) comes back within 1 dB of the original in every band from 50 Hz to 8 kHz; a click stays on its sample and the output has the input's length; the result is identical at every block length; peaks stay under the ceiling while quiet parts keep their level; each rule of the curve file and its message |
 | id3 | 20 | Round trip through an independent minimal ID3 reader written in the test; retagging leaves the audio bytes identical and keeps the fields it is not given; version 2.3 and 2.4 tags are read, and frames that cannot be carried over are named; WAV and FLAC files are refused |
 | export and cuts | 35 | Expected files and durations from a stereo 44.1 kHz source; the joined file's samples, gaps and song starts; fades on clips of 1 to 1000 samples; the peak ceiling; an exact 16-bit round trip; each validation rule and its message, including hostile numbers and deeply nested JSON; safe file names for long titles in any script; unreadable or overwritten sources and bad output folders |
 | covers | 40 | Valid XML for titles with markup characters, control characters and lone surrogates; only generic fonts and no outside references; the same seed gives the same SVG, also in a new process; in 400 random covers the rotation never repeats a style and any five in a row use all five; quiet, loud and silent thirds of a WAV file give the expected bar heights; no socket is opened; PNG through stand-ins for both rasterizers |
@@ -176,6 +185,7 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 - **Tempo changes and segues.** Time warping absorbs tempo differences up to 2x, but two songs played without a gap form one stretch of music. The 20-second `timeline` view can show where one turns into the other, but only as a hint: on the demo it gives the last window, mostly Song D, to Song C (+1.6 against +1.5).
 - **Noisy rooms.** Gaps use a fixed threshold, by default 16 dB below the recording's loud level, so talking, tuning or a drum warm-up between songs can fill a gap, and a much quieter song can be missed. The gap and naming thresholds are options, and their defaults were set on the synthetic demo.
 - **Sync** needs onsets both devices heard. Repetitive music gives ambiguous windows (5 of 9 in the demo), and the clock model is a straight line, so drift that changes during a recording is not followed. `sync` reports the clock relation only: resampling the second recording, or putting it under a video, is left to other tools such as ffmpeg.
+- **Tone** compares long-term averages, so it corrects a room's overall coloring, not echo, distortion, noise or a bad mix. Both parts measured should hold the same music (`--section` and `--like-section`). The cautions built into the proposed curve are starting points, not measured optima; the curve file is there to be edited. `eq` writes 16-bit WAV and reads the file twice when it sets the gain itself.
 - **Repair** cannot rebuild noise-like material such as cymbals, and leaves runs longer than 9 ms alone. Leveling is gated RMS, not a LUFS meter.
 - **Formats.** Analysis and export read whatever libsndfile reads (WAV, FLAC, Ogg, AIFF and, with recent versions, MP3). Output is 16-bit WAV; MP3 encoding is not included, though `tag` works on MP3 files made elsewhere. `tag` carries over title, artist, album, track, year, genre and the front cover, and names any other frames it drops.
 - **Covers.** Text is sized from estimated character widths, so it can come out smaller than needed, and the waveform shows loudness only, so a gap shorter than one bar (3.3 s in the demo) is a dip, not a dot. PNG export needs cairosvg or rsvg-convert.
@@ -186,6 +196,7 @@ Tested with Python 3.9 (numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile 0.1
 - [splitter/match.py](splitter/match.py): subsequence DTW with step weights that keep the diagonal, the `Unknown` rule and the timeline.
 - [splitter/sync.py](splitter/sync.py): two-stage offset and drift estimate with weak-window and outlier rejection.
 - [splitter/repair.py](splitter/repair.py): declip and declick at any sample rate, on mono or multi-channel audio, in blocks that give the same result as one pass.
+- [splitter/tone.py](splitter/tone.py): third-octave measurement, the cautious curve, and a linear-phase EQ and look-ahead limiter that give the same result at any block length.
 - [splitter/export.py](splitter/export.py): cuts-file validation with precise messages, short-clip fades, leveling and atomic WAV writes.
 - [splitter/demo.py](splitter/demo.py): the synthetic rehearsal with ground truth and the end-to-end run.
 - [tests/test_id3.py](tests/test_id3.py): the ID3 writer checked against an independent reader.

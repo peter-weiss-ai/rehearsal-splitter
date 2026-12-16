@@ -103,6 +103,48 @@ windows used 4 of 9, scatter 0.26 ms rms, worst 0.41 ms, confidence high
   window around 4:15: weak (score 0.81, margin 0.03)
 ```
 
+`tone` compares the sound of two recordings of the same music, band by band, and proposes an EQ curve for the first. Here the second device is compared with the main recording over the same 4 minutes 40 seconds (it starts 2.75 s later, as `sync` found). It measures about 2 dB fuller below 400 Hz and 4 dB brighter from 2 kHz up; the proposal leaves 1 to 4 kHz alone, because a cut there dulls voices, and takes away 0.65 of the rest:
+
+```text
+$ python3 -m splitter tone demo-output/second-recording.wav --like demo-output/rehearsal.wav --section 0:10-4:50 --like-section 0:12.75-4:52.75 --curve demo-output/curve.json
+second-recording.wav against rehearsal.wav: level of each third-octave band, relative to each recording's level around 1 kHz
+      Hz    this    like    diff  proposed EQ
+      31   -15.3   -14.8    -0.4    +0.3 dB
+      39   -14.0   -17.2    +3.2    -1.3 dB
+      50    -9.1   -11.3    +2.2    -1.6 dB
+      62    +5.3    +3.3    +2.1    -1.4 dB
+      79   +13.7   +11.4    +2.3    -1.4 dB
+      99    +9.8    +7.8    +2.0    -1.4 dB
+     125   +12.3   +10.2    +2.1    -1.4 dB
+     157   +18.7   +16.4    +2.3    -1.4 dB
+     198   +18.2   +16.1    +2.2    -1.4 dB
+     250   +12.8   +11.0    +1.8    -1.2 dB
+     315   +14.8   +12.9    +1.9    -1.1 dB
+     397   +12.8   +11.3    +1.4    -1.0 dB
+     500    +8.8    +7.6    +1.2    -0.7 dB
+     630    +8.4    +7.6    +0.8    -0.5 dB
+     794    +4.7    +4.7    +0.0    -0.1 dB
+    1000    +1.0    +1.0    -0.1    +0.0 dB
+    1260    -1.0    -1.0    +0.1    +0.0 dB
+    1587    -2.3    -4.2    +1.9    +0.0 dB
+    2000    -2.1    -5.9    +3.9    +0.0 dB
+    2520    -1.3    -5.8    +4.5    +0.0 dB
+    3175    -0.4    -4.7    +4.2    +0.0 dB
+    4000    +0.4    -3.7    +4.2    +0.0 dB
+    5040    +1.4    -2.8    +4.2    -2.7 dB
+    6350    +2.3    -1.7    +4.0    -2.7 dB
+    8000    +3.3    -0.8    +4.1    -2.7 dB
+wrote demo-output/curve.json: 25 points. Check and edit it, then run:
+  python3 -m splitter eq demo-output/second-recording.wav OUTPUT.wav --curve demo-output/curve.json
+```
+
+The curve file is a list of frequencies and gains, to be checked by ear and edited. `eq` applies it and writes a file of the same length that lines up with the input sample for sample:
+
+```text
+$ python3 -m splitter eq demo-output/second-recording.wav demo-output/second-eq.wav --curve demo-output/curve.json
+wrote demo-output/second-eq.wav: same length and timing as the input, gain +1.2 dB (to keep the input's level), peak -6.0 dBFS; the limiter had nothing to do
+```
+
 Other commands: `gaps`, `match`, `timeline`, `keycheck`, `repair` and `tag`. `python3 -m splitter COMMAND --help` describes each one. `gaps`, `match` and `propose` take the gap thresholds `--quiet-db` and `--min-gap`; `match` and `propose` also take the naming thresholds `--max-cost` and `--min-margin`. Features are cached in `~/.cache/rehearsal-splitter` (or `$XDG_CACHE_HOME/rehearsal-splitter` when that variable is set); `--no-cache` turns the cache off.
 
 ## Covers

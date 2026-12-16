@@ -388,5 +388,97 @@ class DamagedAudioTest(unittest.TestCase):
         self.assertEqual(leftovers, [])
 
 
+@needs_audio
+class ToneCommandsTest(unittest.TestCase):
+    """`tone` proposes a curve for a person to check; `eq` applies one."""
+
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        from scipy.signal import fftconvolve
+
+        from splitter import export, tone
+
+        sr = 22050
+        cls.folder = tempfile.mkdtemp()
+        desk = 0.05 * np.random.RandomState(8).standard_normal(8 * sr)
+        boomy = fftconvolve(desk, tone.design_filter([(60.0, 8.0), (400.0, 0.0)], sr), mode="same")
+        cls.desk = os.path.join(cls.folder, "desk.wav")
+        cls.room = os.path.join(cls.folder, "room.wav")
+        export.write_wav(cls.desk, desk, sr)
+        export.write_wav(cls.room, boomy, sr)
+        cls.curve = os.path.join(cls.folder, "curve.json")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder)
+
+    def test_measure_propose_and_apply(self):
+        status, printed, err = _run("tone", self.room, "--section", "1-7")
+        self.assertEqual(status, 0, err)
+        self.assertIn("room.wav: level of each third-octave band", printed)
+        self.assertEqual(len(printed.splitlines()), 2 + 25)  # bands up to 8 kHz at 22.05 kHz
+
+        status, printed, err = _run("tone", self.room, "--like", self.desk, "--curve", self.curve)
+        self.assertEqual(status, 0, err)
+        self.assertIn("room.wav against desk.wav", printed)
+        self.assertIn(f"wrote {self.curve}: 25 points. Check and edit it, then run:", printed)
+        from splitter import tone
+
+        points = dict(tone.load_curve(self.curve))
+        self.assertLess(points[62.5], -3.0)  # the boom is cut, by 0.65 of about 8 dB
+        self.assertGreater(points[62.5], -6.5)
+        self.assertAlmostEqual(points[1000.0], 0.0, delta=0.5)
+
+        with open(self.curve, encoding="utf-8") as handle:
+            proposed = handle.read()
+        status, _, err = _run("tone", self.room, "--like", self.desk, "--curve", self.curve)
+        self.assertEqual(status, 2)
+        self.assertIn("it may hold someone's edits. Use --force", err)
+        with open(self.curve, encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), proposed)
+        status, _, err = _run(
+            "tone", self.room, "--like", self.desk, "--curve", self.curve, "--force", "--strength", "1"
+        )
+        self.assertEqual(status, 0, err)
+        self.assertLess(dict(tone.load_curve(self.curve))[62.5], points[62.5] - 1.0)
+
+        out = os.path.join(self.folder, "clean.wav")
+        status, printed, err = _run("eq", self.room, out, "--curve", self.curve)
+        self.assertEqual(status, 0, err)
+        self.assertIn("same length and timing as the input", printed)
+        self.assertIn("to keep the input's level", printed)
+        self.assertIn("the limiter had nothing to do", printed)
+        status, printed, err = _run("eq", self.room, out, "--curve", self.curve, "--gain", "30", "--ceiling", "-3")
+        self.assertEqual(status, 0, err)
+        self.assertIn("gain +30.0 dB (given), peak -3.0 dBFS", printed)
+        self.assertIn("the limiter turned down", printed)
+
+    def test_mistakes_give_a_message_before_any_work(self):
+        cases = (
+            (["tone", self.room, "--curve", self.curve + "x"], "--curve needs --like"),
+            (["tone", self.room, "--like-section", "1-2"], "--like-section needs --like"),
+            (["tone", self.room, "--like", self.desk, "--curve", self.desk], "is one of the input files"),
+            (["tone", self.room, "--like", self.desk, "--curve", "curve.txt"], "a curve file is JSON"),
+            (["tone", self.room, "--like", self.desk, "--strength", "2"], "strength must be from 0 to 1"),
+            (["tone", self.room, "--section", "5-2"], "ends before it starts"),
+            (["tone", self.room, "--section", "1-1.2"], "it needs at least"),
+            (["eq", self.room, self.room, "--curve", self.curve + "x"], "is one of the input files"),
+            (["eq", self.room, self.curve + "x", "--curve", self.curve + "x"], "is one of the input files"),
+            (["eq", self.room, "out.wav", "--curve", self.curve + "x"], "curve file not found"),
+        )
+        for argv, message in cases:
+            with self.subTest(argv=argv[2:]):
+                status, _, err = _run(*argv)
+                self.assertEqual(status, 2, err)
+                self.assertIn(message, err)
+                self.assertNotIn("Traceback", err)
+        self.assertFalse(os.path.exists("out.wav"))
+        self.assertFalse(os.path.exists("curve.txt"))
+        code, err = _usage_error("eq", self.room, "out.wav")
+        self.assertEqual(code, 2)
+        self.assertIn("--curve", err)
+
+
 if __name__ == "__main__":
     unittest.main()
